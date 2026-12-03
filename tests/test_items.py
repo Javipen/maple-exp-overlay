@@ -68,6 +68,13 @@ cases = [("Green Miushrog", "Etc", True, "Green Mushroom Cap"), ("Red Fation", "
 got = [iw.match_name(raw, tab, items, cut) for raw, tab, cut, _ in cases]
 check(f"misread names find their item, and one too far off (or on the wrong tab) finds none ({got})",
       got == [want for *_, want in cases])
+# Tesseract reads the game's "g" as "q": "Turkey Eqg" is as close to Turkey Leg as to Turkey Egg
+cases = [("Turkey Eqg", "Use", False, "Turkey Egg"), ("Turkey Eqq", "Use", False, "Turkey Egg"),
+         ("Turkey Eqo", "Use", False, None), ("Pumpkin Piece", "Etc", False, "Pumpkin Piece"),
+         ("Pie Flours", "Etc", False, "Pie Flour"), ("Wilk Jug", "Etc", False, "Milk Jug")]
+got = [iw.match_name(raw, tab, items, cut) for raw, tab, cut, _ in cases]
+check(f"the Thanksgiving drops are on the list, and a \"q\" read for a \"g\" is tried as one, taken only "
+      f"when that's a name exactly ({got})", got == [want for *_, want in cases])
 
 # ---- a name not known by sight: named once from Tesseract and the list, then known by its picture
 learned = Path(tempfile.mkdtemp()) / "item_names.npz"

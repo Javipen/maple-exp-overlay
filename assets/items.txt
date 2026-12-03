@@ -16,6 +16,8 @@ Equip	Archer Pants
 Equip	Asianic Bow
 Equip	Axe Pole Arm
 Equip	Balanche
+Equip	Bamboo Spear
+Equip	Bamboo Sword
 Equip	Basic Archer Gloves
 Equip	Battle Axe
 Equip	Battle Bow
@@ -34,6 +36,7 @@ Equip	Beige Linnex
 Equip	Beige Nitty
 Equip	Beige Patriot
 Equip	Beige Plain Robe
+Equip	Beige Umbrella
 Equip	Bennis Chain Pants
 Equip	Black Amoria Skirt
 Equip	Black Amoria Top
@@ -76,6 +79,7 @@ Equip	Black Maro
 Equip	Black Martial Arts Pants
 Equip	Black Napoleon
 Equip	Black Nitty
+Equip	Black Paint Brush
 Equip	Black Pao
 Equip	Black Pao Bottoms
 Equip	Black Polyfeather Hat
@@ -94,9 +98,11 @@ Equip	Black Steal Pants
 Equip	Black Swimming Cap
 Equip	Black Thief Hood
 Equip	Black Tube
+Equip	Black Umbrella
 Equip	Black Wind Shoes
 Equip	Black Wizard Robe
 Equip	Black Yellow-Lined Shoes
+Equip	Blade of Harmony
 Equip	Blood Avarice
 Equip	Blood Battle Grieves
 Equip	Blood Camel Boots
@@ -113,6 +119,7 @@ Equip	Blood Sneak Pants
 Equip	Bloody Mantis
 Equip	Bloody Mantis Pants
 Equip	Bloody Platina
+Equip	Blossom Antennae
 Equip	Blue Amoria Skirt
 Equip	Blue Amoria Top
 Equip	Blue Anakamoon
@@ -510,6 +517,7 @@ Equip	Evil Wings
 Equip	Faded Maple Leaf Earrings
 Equip	Fairy Wand
 Equip	Field Dagger
+Equip	Firefly Earrings
 Equip	Fireman's Axe
 Equip	Fish Spear
 Equip	Flame Golden Circlet
@@ -517,6 +525,7 @@ Equip	Fork on a Stick
 Equip	Forked Dagger
 Equip	Forked Spear
 Equip	Fruit Knife
+Equip	Frying Pan
 Equip	Fusion Mace
 Equip	Garnier
 Equip	Gephart
@@ -618,6 +627,7 @@ Equip	Green Morrican
 Equip	Green Napoleon
 Equip	Green Orientican
 Equip	Green Orientican Pants
+Equip	Green Paint Brush
 Equip	Green Patriot
 Equip	Green Pilfer
 Equip	Green Plain Robe
@@ -636,6 +646,7 @@ Equip	Green Steel-Tip Boots
 Equip	Green T-Shirt
 Equip	Green Thief Hood
 Equip	Green Tiberian
+Equip	Green Umbrella
 Equip	Green White-Lined Boots
 Equip	Green Winter Hat
 Equip	Green Wizard Robe
@@ -659,10 +670,12 @@ Equip	Henesys Earrings
 Equip	Hero's Gladius
 Equip	Holy Cross Earrings
 Equip	Holy Spear
+Equip	Honorbound
 Equip	Hunter's Bow
 Equip	Ice Jeans
 Equip	Ice Wand
 Equip	Indigo Miniskirt
+Equip	Indigo Mop
 Equip	Inkwell Hat
 Equip	Iron Axe
 Equip	Iron Ball
@@ -693,6 +706,7 @@ Equip	Leather Sandals
 Equip	Lemona
 Equip	Light Mantis
 Equip	Light Mantis Pants
+Equip	Light Purple Umbrella
 Equip	Light Scorpio
 Equip	Light Scorpio Pants
 Equip	Lightning Earrings
@@ -703,7 +717,9 @@ Equip	Lollipop
 Equip	Long Sword
 Equip	Mace
 Equip	Machete
+Equip	Magical Destruction Bow
 Equip	MapleStory Invincible Hat
+Equip	MapleStory Patrol Hat
 Equip	Maplestory Patrol Hat
 Equip	Marine Shadow
 Equip	Marine Shadow Pants
@@ -748,11 +764,15 @@ Equip	Mithril Wand
 Equip	Mithril War Boots
 Equip	Mithril Wolfskin
 Equip	Monkey Wrench
+Equip	Moon Bunny Hat (Alt) (Moon Bunny PQ)
+Equip	Moonlight Antennae
+Equip	Moss Antennae
 Equip	Mountain Crossbow
 Equip	Mystic Shield
 Equip	Nakamaki
 Equip	Nemi Hat
 Equip	Neocora
+Equip	Newspaper Sword
 Equip	Niam
 Equip	Nimble Wristguard
 Equip	Oaker Garner
@@ -806,6 +826,7 @@ Equip	Pink Starry Shirt
 Equip	Pink Tank Top
 Equip	Pink Whitebottom Boots
 Equip	Pink-Flowered Earrings
+Equip	Plastic Bottle
 Equip	Plunger
 Equip	Pointed Shovel
 Equip	Pole Arm
@@ -978,6 +999,7 @@ Equip	Red Tai
 Equip	Red Thief Hood
 Equip	Red Tiberian
 Equip	Red Triangular Shield
+Equip	Red Umbrella
 Equip	Red Viper
 Equip	Red Whip
 Equip	Red White-Lined Boots
@@ -1045,6 +1067,7 @@ Equip	Smelly Gomushin
 Equip	Sophia Pants
 Equip	Sparta
 Equip	Spear
+Equip	Sprout Antennae
 Equip	Square Hammer
 Equip	Square Shovel
 Equip	Squishy Shoes
@@ -1082,6 +1105,7 @@ Equip	Stinger
 Equip	Stolen Fence
 Equip	Studded Polearm
 Equip	Sword
+Equip	Sworn Brother Dagger
 Equip	Tamus
 Equip	The Blessing
 Equip	The Gold Dragon
@@ -1106,6 +1130,7 @@ Equip	Viking Sword
 Equip	Violet Platina
 Equip	Violet Platina Pants
 Equip	War Bow
+Equip	War Hammer
 Equip	Warfare Pants
 Equip	Weighted Earrings
 Equip	White Anakamoon
@@ -1127,6 +1152,7 @@ Equip	White Magic Cape
 Equip	White Magic Shoes
 Equip	White Martial Arts Pants
 Equip	White Martial Arts Shorts
+Equip	White Mop
 Equip	White Napoleon
 Equip	White Nightfox
 Equip	White Ninja Sandals
@@ -1173,6 +1199,7 @@ Equip	Yellow Headband
 Equip	Yellow Icarus Cape
 Equip	Yellow Jangoon Armor
 Equip	Yellow Metal Gear
+Equip	Yellow Mop
 Equip	Yellow Ninja Sandals
 Equip	Yellow Pierre Shoes
 Equip	Yellow Rubber Boots
@@ -1191,6 +1218,7 @@ Etc	Adamantium Ingot
 Etc	Adamantium Ore
 Etc	Alex's Gift Sack
 Etc	Alligator Skin Pouch
+Etc	Alston's Ledger Page
 Etc	Amended Ledger
 Etc	Amethyst
 Etc	Amethyst Ore
@@ -1232,6 +1260,7 @@ Etc	Bruce's Special Cake
 Etc	Bubbling's Huge Bubble
 Etc	Buffoon's Grandpa Clock
 Etc	Buffy Hat
+Etc	Character Name Change Coupon
 Etc	Charm of the Undead
 Etc	Cheap Battery
 Etc	Chief Gray's Sign
@@ -1243,6 +1272,7 @@ Etc	Coconut
 Etc	Cog
 Etc	Cold Eye Tail
 Etc	Coupon
+Etc	Cracked Black Crystal
 Etc	Croco Skin
 Etc	Curse Eye Tail
 Etc	Cursed Doll
@@ -1282,6 +1312,7 @@ Etc	Event Trophy
 Etc	Evil Eye Tail
 Etc	Evil Spirit
 Etc	Eye of Fire
+Etc	Fairy Dust
 Etc	Fairy Wing
 Etc	Fairy's Tentacle
 Etc	Fire Boar's Tooth
@@ -1301,9 +1332,11 @@ Etc	Ghost Pirate Key
 Etc	Giant Tree's Bough
 Etc	Giant Tree's Rotten Bough
 Etc	Gigantic Viking Hat
+Etc	Glowing Dust
 Etc	Glowing Mushroom
 Etc	Glowing Mushroom Spore
 Etc	Glowspore Lamp
+Etc	Glowspore Ward
 Etc	Gold Ingot
 Etc	Gold Ore
 Etc	Golden Stirge Wing
@@ -1313,6 +1346,7 @@ Etc	Grendel the Really Old's Letter
 Etc	Halloween Candies
 Etc	Hard Walnut
 Etc	Hearthkeeper's Journal
+Etc	Hella's Pendant
 Etc	Hero's Gladius
 Etc	Horny Mushroom Cap
 Etc	Horse Skull
@@ -1341,11 +1375,14 @@ Etc	MT-09's Fuel
 Etc	Magic Box
 Etc	Malady's Experimental Frog
 Etc	Maple Leaf
+Etc	Maple Leaf (Alt)
 Etc	Maria's Letter
 Etc	Mateon's Tentacle
 Etc	Mecateon's Laser Gun
 Etc	Mechanical Heart
 Etc	Medicine With Weird Vibes
+Etc	Memory Powder
+Etc	Milk Jug
 Etc	Mithril Ingot
 Etc	Mithril Ore
 Etc	Monster Card
@@ -1355,11 +1392,18 @@ Etc	Motor
 Etc	Mrs. Ming Ming's Cooking Recipe
 Etc	Mushmom Spore
 Etc	Mushroom Spore
+Etc	Myen's Ward Scrolls
 Etc	Nependeath Seed (Alt)
+Etc	Nick's Ring
 Etc	Octopus & Mushroom Omok Set
 Etc	Octopus Leg
 Etc	Old Chief Stan's Hammer
 Etc	Old Gold Watch
+Etc	Old Map Piece (1/4)
+Etc	Old Map Piece (2/4)
+Etc	Old Map Piece (3/4)
+Etc	Old Map Piece (4/4)
+Etc	Old Ring
 Etc	Old Wooden Board
 Etc	Ominous Rotten Branch
 Etc	Omok Piece: Mushroom
@@ -1371,6 +1415,7 @@ Etc	One-Handed Weapon Crafting Catalyst
 Etc	Opal
 Etc	Opal Ore
 Etc	Orange Mushroom Cap
+Etc	Orbis Rock Scroll
 Etc	Orihalcon Ingot
 Etc	Orihalcon Ore
 Etc	Panda Doll
@@ -1379,6 +1424,7 @@ Etc	Pass
 Etc	Pelvic Bone
 Etc	Pepe Beak
 Etc	Pet Ability Transfer Scroll
+Etc	Pie Flour
 Etc	Piece of Ice
 Etc	Pig & Mushroom Omok Set
 Etc	Pig & Octopus Omok Set
@@ -1394,11 +1440,13 @@ Etc	Plastic Crown
 Etc	Plateon's Helmet
 Etc	Poisonous Mushroom
 Etc	Power Crystal
+Etc	Primrose Seed
 Etc	Processed Cloth
 Etc	Processed Leather
 Etc	Processed Parchment
 Etc	Processed Wood
 Etc	Propeller
+Etc	Pumpkin Piece
 Etc	Purple Primrose Seed
 Etc	Raffle Petal
 Etc	Rafflesia Petal
@@ -1466,7 +1514,9 @@ Etc	Tauromacis Horn
 Etc	Taurospear Horn
 Etc	Teddy's Cotton
 Etc	Teddy's Yellow Ribbon
+Etc	The Book of Ancient
 Etc	The Dark Lord's Letter
+Etc	The First Piece of an Ancient Scroll
 Etc	The Girl Next Door
 Etc	The Key
 Etc	The Magic Rock
@@ -1474,8 +1524,10 @@ Etc	The Proof of a Hero (Bowman)
 Etc	The Proof of a Hero (Magician)
 Etc	The Proof of a Hero (Thief)
 Etc	The Proof of a Hero (Warrior)
+Etc	The Second Piece of an Ancient Scroll
 Etc	The Snail Legend
 Etc	The Summoning Rock
+Etc	The Third Piece of an Ancient Scroll
 Etc	Ticket to Construction Site B1
 Etc	Ticket to Construction Site B2
 Etc	Ticket to Construction Site B3
@@ -1497,6 +1549,7 @@ Etc	Transparent Item
 Etc	Treasure Scroll
 Etc	Tree Branch
 Etc	Two-Handed Weapon Crafting Catalyst
+Etc	Untainted Mushroom Cap
 Etc	VIP Mirror
 Etc	Very Dry Branch
 Etc	Viking Sail
@@ -1523,6 +1576,7 @@ Setup	Anvil
 Setup	Arcane Station
 Setup	Arcon Figure
 Setup	Assorted Pottery Set
+Setup	Autumn Leaf Wreath
 Setup	Beach Chair(Blue)
 Setup	Beach Chair(Red)
 Setup	Black Christmas Recharger Chair
@@ -1556,11 +1610,19 @@ Setup	Crimson Balrog Helmet
 Setup	Cuddly Polar Bear
 Setup	Dragon Skull Chair
 Setup	Exit Sign
+Setup	Fairy Crystal Ball
+Setup	Fairy Kitchen Rack
+Setup	Fairy Study Books
+Setup	Fairy Tapestry
 Setup	Fire Extinguisher
 Setup	Fire Hydrant
+Setup	Firefly Lantern
 Setup	Flower Bud Ceiling Light
 Setup	Furnace Chair
 Setup	Fuzzy Kitty Chair
+Setup	Glowshroom Planter
+Setup	Glowspore Pendant Lights
+Setup	Glowspore Tree
 Setup	Gold Seal Cushion
 Setup	Greater Teru Bozu Chair
 Setup	Green " + "
@@ -1593,10 +1655,16 @@ Setup	Green No. 9
 Setup	Green Star Miniature Bulb
 Setup	Grey Seal Cushion
 Setup	Halloween Broomstick Chair
+Setup	Harvest Feast Table
+Setup	Harvest Hay Bale
+Setup	Hearthkeeper's Lantern
 Setup	Henesys Flag
 Setup	Henesys Resident's Chair
 Setup	Henesys Table
 Setup	Hinakazari Chair
+Setup	Hollow Bakery Basket
+Setup	Hollow Nest Bed
+Setup	Hollow Oak Dresser
 Setup	Ice Chair
 Setup	Igloo
 Setup	It's a Hoot! Chair
@@ -1610,6 +1678,7 @@ Setup	King Slime Balloon
 Setup	King-sized Star
 Setup	Kotatsu
 Setup	Lakelis Statue
+Setup	Leaf Garland
 Setup	Leatherworking Station
 Setup	Letter A
 Setup	Letter E
@@ -1623,6 +1692,7 @@ Setup	Letter S
 Setup	Letter T
 Setup	Little Bug
 Setup	Little Sunflower
+Setup	Long Wild Vine
 Setup	Mano Statue
 Setup	Maple Tree Chair
 Setup	MapleStory Fest 2026 Staff Chair
@@ -1638,6 +1708,7 @@ Setup	Miwok Chief's Chair
 Setup	Mochi Ice Cream Chair
 Setup	Moon Bunny Statue
 Setup	Moon Star Chair
+Setup	Mossy Display Shelf
 Setup	Mushmom Balloon
 Setup	Mushroom Ornament
 Setup	Music Box
@@ -1663,6 +1734,7 @@ Setup	Poor Ribbon Pig Chair
 Setup	Portrait of Helena
 Setup	Portrait of the Dark Lord
 Setup	Potted Sunflower
+Setup	Pumpkin Harvest Wagon
 Setup	Purple Barstool
 Setup	Rabbit Sofa
 Setup	Red " + "
@@ -1705,6 +1777,7 @@ Setup	Red-Ribboned Giftbox
 Setup	Reddened Maple Leaf
 Setup	Reinforced Safe
 Setup	Reinforced Wooden Chest
+Setup	Roast Turkey Platter
 Setup	Roasted Relaxer
 Setup	Rope-Wrapped Jug
 Setup	Rudolph Ornament
@@ -1713,6 +1786,7 @@ Setup	Rustic Bed
 Setup	Rusty Safe
 Setup	Santa Ornament
 Setup	Sewing Machine
+Setup	Short Wild Vine
 Setup	Skull Throne
 Setup	Sky-blue Wooden Chair
 Setup	Slime Ornament
@@ -1720,6 +1794,7 @@ Setup	Small Barbed Wire Garden Plot
 Setup	Small Garden Plot
 Setup	Small Potted Vine
 Setup	Soul Teddy Chair
+Setup	Standing Glowspore Lamp
 Setup	Steel Drum
 Setup	Steel Milk Can
 Setup	Stone Golem Hand Chair
@@ -1743,6 +1818,8 @@ Setup	Warrior Throne
 Setup	Weaponcrafting Station
 Setup	Wheat Sheaves
 Setup	White Seal Cushion
+Setup	Wild Glowshroom
+Setup	Wild Plate Mushrooms
 Setup	Wooden Bench
 Setup	Wooden Scrub Brush
 Setup	Wooden Tub
@@ -1758,6 +1835,9 @@ Setup	Yellow Fruit Leaves
 Setup	Yellow Gift-Box Ornament
 Setup	Yellow Miniature Bulb
 Setup	Yellow-Ribboned Giftbox
+Setup	Zelya's Bronze Statue
+Setup	Zelya's Golden Statue
+Setup	Zelya's Platinum Statue
 Use	1.5x EXP Coupon (15 min)
 Use	10,000 Meso Pouch
 Use	2x EXP Coupon (15 min)
@@ -1780,7 +1860,14 @@ Use	Aura Face Coupon
 Use	Aura Outfit Set
 Use	Aurora Stamp
 Use	Avatar Gift Box
+Use	Baby Turkey Carriage Exchange Coupon
 Use	Black Sack
+Use	Black Sack: Mano
+Use	Black Sack: Mushmom
+Use	Black Sack: Rotten Mushmum
+Use	Black Sack: Shade
+Use	Black Sack: Stumpy
+Use	Black Sack: Zombie Mushmom
 Use	Blue Malady's Candy
 Use	Blue Potion
 Use	Blue Potion (Alt)
@@ -1788,6 +1875,7 @@ Use	Bottomwear DEF Scroll: Chaos
 Use	Bottomwear DEF Scroll: Greater
 Use	Bottomwear DEF Scroll: Intermediate
 Use	Bottomwear DEF Scroll: Lesser
+Use	Bottomwear DEF Scroll: Lesser (Alt)
 Use	Bottomwear HP Scroll: Chaos
 Use	Bottomwear HP Scroll: Greater
 Use	Bottomwear HP Scroll: Intermediate
@@ -1843,6 +1931,7 @@ Use	Compensation Box (Alt 2)
 Use	Compensation Box (Alt 3)
 Use	Compensation Box (Alt 4)
 Use	Compensation Box (Alt)
+Use	Cranberry Sauce
 Use	Crossbow Attack Scroll: Chaos
 Use	Crossbow Attack Scroll: Greater
 Use	Crossbow Attack Scroll: Intermediate
@@ -1860,6 +1949,7 @@ Use	Earring Crit. Damage Scroll: Chaos
 Use	Earring Crit. Damage Scroll: Greater
 Use	Earring Crit. Damage Scroll: Intermediate
 Use	Earring Crit. Damage Scroll: Lesser
+Use	Earring Crit. Damage Scroll: Lesser (Alt)
 Use	Earring DEX Scroll: Chaos
 Use	Earring DEX Scroll: Greater
 Use	Earring DEX Scroll: Intermediate
@@ -1868,6 +1958,7 @@ Use	Earring Evasion Scroll: Chaos
 Use	Earring Evasion Scroll: Greater
 Use	Earring Evasion Scroll: Intermediate
 Use	Earring Evasion Scroll: Lesser
+Use	Earring Evasion Scroll: Lesser (Alt)
 Use	Earring INT Scroll: Chaos
 Use	Earring INT Scroll: Greater
 Use	Earring INT Scroll: Intermediate
@@ -1882,6 +1973,7 @@ Use	Earring STR Scroll: Intermediate
 Use	Earring STR Scroll: Lesser
 Use	Egg
 Use	Elixir
+Use	Elixir (Alt)
 Use	Fairy's Honey
 Use	Fat Sausage
 Use	Fern Face Coupon
@@ -1918,6 +2010,7 @@ Use	Gloves Attack Scroll: Chaos
 Use	Gloves Attack Scroll: Greater
 Use	Gloves Attack Scroll: Intermediate
 Use	Gloves Attack Scroll: Lesser
+Use	Gloves Attack Scroll: Lesser (Alt)
 Use	Gloves Crit. Rate Scroll: Chaos
 Use	Gloves Crit. Rate Scroll: Greater
 Use	Gloves Crit. Rate Scroll: Intermediate
@@ -1926,7 +2019,9 @@ Use	Gloves Magic Attack Scroll: Chaos
 Use	Gloves Magic Attack Scroll: Greater
 Use	Gloves Magic Attack Scroll: Intermediate
 Use	Gloves Magic Attack Scroll: Lesser
+Use	Gloves Magic Attack Scroll: Lesser (Alt)
 Use	Grape Juice
+Use	Gravy
 Use	Green Apple
 Use	Green Malady's Candy
 Use	Hamburger
@@ -1945,6 +2040,7 @@ Use	Hat MP Scroll: Lesser
 Use	Himmel Face Coupon
 Use	Himmel Hair Coupon
 Use	Himmel Outfit Set
+Use	Hollow Extract
 Use	Hot Dog
 Use	Hot Dog Supreme
 Use	Hwabi Throwing Stars
@@ -1989,11 +2085,15 @@ Use	MapleStory Fest 2026 Surprise Gift Box
 Use	Meat
 Use	Mithril Arrows for Crossbows
 Use	Mokbi Throwing Stars
+Use	Moon Bunny's Flower Rice Cake
+Use	Moon Bunny's Fullmoon Rice Cake
+Use	Moon Bunny's Rice Cake (Alt)
 Use	Mrs. Ming Ming's Stew
 Use	Mysterious Meso Pouch
 Use	Mystery Palette Exchange Coupon
 Use	Natalie's Fashion Box (F)
 Use	Natalie's Fashion Box (M)
+Use	Nyroth's Mystery Deco Box
 Use	One-Handed Axe Attack Scroll: Chaos
 Use	One-Handed Axe Attack Scroll: Greater
 Use	One-Handed Axe Attack Scroll: Intermediate
@@ -2021,18 +2121,22 @@ Use	Overall Armor DEX Scroll: Chaos
 Use	Overall Armor DEX Scroll: Greater
 Use	Overall Armor DEX Scroll: Intermediate
 Use	Overall Armor DEX Scroll: Lesser
+Use	Overall Armor DEX Scroll: Lesser (Alt)
 Use	Overall Armor INT Scroll: Chaos
 Use	Overall Armor INT Scroll: Greater
 Use	Overall Armor INT Scroll: Intermediate
 Use	Overall Armor INT Scroll: Lesser
+Use	Overall Armor INT Scroll: Lesser (Alt)
 Use	Overall Armor LUK Scroll: Chaos
 Use	Overall Armor LUK Scroll: Greater
 Use	Overall Armor LUK Scroll: Intermediate
 Use	Overall Armor LUK Scroll: Lesser
+Use	Overall Armor LUK Scroll: Lesser (Alt)
 Use	Overall Armor STR Scroll: Chaos
 Use	Overall Armor STR Scroll: Greater
 Use	Overall Armor STR Scroll: Intermediate
 Use	Overall Armor STR Scroll: Lesser
+Use	Overall Armor STR Scroll: Lesser (Alt)
 Use	Palette Cleanser Exchange Coupon
 Use	Pet Equip Jump Scroll: Chaos
 Use	Pet Equip Jump Scroll: Greater
@@ -2050,6 +2154,7 @@ Use	Polearm Attack Scroll: Greater
 Use	Polearm Attack Scroll: Intermediate
 Use	Polearm Attack Scroll: Lesser
 Use	Power Elixir
+Use	Pumpkin Pie
 Use	Pure Water
 Use	Rainbow-colored Snail Shell
 Use	Red Bean Sundae
@@ -2070,6 +2175,8 @@ Use	Return Scroll to Perion
 Use	Return Scroll to Sleepywood
 Use	Ribbon Pig Daydream
 Use	Ribbon Pig Invasion
+Use	Roasted Relaxer Exchange Coupon
+Use	Roasted Turkey
 Use	Roger's Apple
 Use	Salad
 Use	Sap of Ancient Tree
@@ -2121,6 +2228,7 @@ Use	Summoning New-Type Balrog
 Use	Sunrise Dew
 Use	Supreme Dexterity Potion
 Use	Supreme Sniper Potion
+Use	Sylka's Brew
 Use	Tailoring Kit
 Use	The Songs of Solomon
 Use	Thief's Note
@@ -2129,6 +2237,7 @@ Use	Topwear DEF Scroll: Chaos
 Use	Topwear DEF Scroll: Greater
 Use	Topwear DEF Scroll: Intermediate
 Use	Topwear DEF Scroll: Lesser
+Use	Topwear DEF Scroll: Lesser (Alt)
 Use	Topwear HP Scroll: Chaos
 Use	Topwear HP Scroll: Greater
 Use	Topwear HP Scroll: Intermediate
@@ -2137,6 +2246,9 @@ Use	Topwear MP Scroll: Chaos
 Use	Topwear MP Scroll: Greater
 Use	Topwear MP Scroll: Intermediate
 Use	Topwear MP Scroll: Lesser
+Use	Turkey Egg
+Use	Turkey Exchange Coupon
+Use	Turkey Leg
 Use	Two-handed Axe Attack Scroll: Chaos
 Use	Two-handed Axe Attack Scroll: Greater
 Use	Two-handed Axe Attack Scroll: Intermediate
@@ -2164,6 +2276,7 @@ Use	Wolbi Throwing Stars
 Use	Woodcrafting Kit
 Use	Wooden Top
 Use	Zakum Package
+Use	Zelya's Magic Box
 Use	Übel Face Coupon
 Use	Übel Hair Coupon
 Use	Übel Outfit Set

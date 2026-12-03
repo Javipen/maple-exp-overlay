@@ -46,7 +46,7 @@ gone = [w for w in ("Log this run", "Best maps", "Details") if any(
                                                                       for g in c.winfo_children()])]
 check(f"...and none of the old parts: no log, no Log this run, no details ({gone})", not gone and not app.log_open
       and not app.log_panel.winfo_ismapped())
-check("no compact mode or log hotkeys any more", set(m.HOTKEY_ACTIONS) == {"start", "reset", "repot", "edit"})
+check("no compact mode or log hotkeys any more", set(m.HOTKEY_ACTIONS) == {"start", "reset", "repot", "end", "edit"})
 sizes_ok, widths = True, {}
 for scale in m.UI_SCALES:
     try:
@@ -498,7 +498,7 @@ for dpi in (96, 120, 144, 192):
 check(f"text never gets smaller than the readable minimum ({fonts_small[:3]})", not fonts_small)
 
 # Settings still fits its contents at the smallest and biggest sizes
-fit_bad = []
+fit_bad, scrolled_at = [], []
 for dpi in (96, 192):
     app._dpi = dpi
     for scale in (60, 70, 100, 200):
@@ -507,21 +507,30 @@ for dpi in (96, 192):
         root.update()
         app.open_settings()
         sw = app.settings_win
-        sw.geometry("")
         sw.update()
+        area = app._settings_area
+        if sw.winfo_height() > sw.winfo_screenheight():
+            fit_bad.append(f"{dpi}dpi {scale}% settings: taller than the screen ({sw.winfo_height()})")
+        if area.body.winfo_reqheight() > area.canvas.winfo_height() + 2 and not area.bar.winfo_ismapped():
+            fit_bad.append(f"{dpi}dpi {scale}% settings: cut off, with no scrollbar")
+        scrolled = str(area.body)
+        if area.bar.winfo_ismapped():
+            scrolled_at.append(f"{dpi}dpi {scale}%")
         for child in sw.winfo_children():
             stack = [child]
             while stack:
                 c = stack.pop()
                 stack.extend(c.winfo_children())
-                if c.winfo_ismapped() and (c.winfo_rootx() + c.winfo_width() > sw.winfo_rootx() + sw.winfo_width() + 2
-                                           or c.winfo_rooty() + c.winfo_height() > sw.winfo_rooty() + sw.winfo_height() + 2):
+                # (what's in the scrolled part may go below the window: it scrolls; never past its side)
+                below = not str(c).startswith(scrolled) and c.winfo_rooty() + c.winfo_height() > sw.winfo_rooty() + sw.winfo_height() + 2
+                if c.winfo_ismapped() and (c.winfo_rootx() + c.winfo_width() > sw.winfo_rootx() + sw.winfo_width() + 2 or below):
                     fit_bad.append(f"{dpi}dpi {scale}% settings: {c.winfo_class()} sticks out")
         for line in spill(sw):
             fit_bad.append(f"{dpi}dpi {scale}% settings: {line}")
         sw.destroy()
         app.settings_win = None
-check(f"Settings fits at the smallest and biggest Sizes ({fit_bad[:3]})", not fit_bad)
+check(f"Settings fits at the smallest and biggest Sizes, scrolling when it's taller than the screen ({fit_bad[:3]}; "
+      f"scrolls at {scrolled_at})", not fit_bad and "192dpi 200%" in scrolled_at)
 app._dpi = 192 if app._dpi not in (96, 120, 144, 192) else app._dpi
 app.cfg["ui_scale"] = 100
 app._apply_ui_scale()
@@ -650,7 +659,7 @@ app.cfg.pop("pot_cost", None)
 app.pots = m.PotTracker()
 app.session.on = True
 check("before the popup's been read, Pot cost shows a dash", app._pot_cost_text() == "-")
-for _ in range(3):
+for _ in range(m.NEW_POT_LOOKS + 2):
     app._pots(popup, m.time.monotonic())
 check(f"the popup's items are learned, with names and prices guessed ({[i['name'] for i in app.cfg['pots']]})",
       [i["name"] for i in app.cfg["pots"]] == ["Meat", "Blue Potion", "Red Potion", "Lemon", "Orange Potion"]
@@ -673,6 +682,9 @@ check("ringing the repot bell starts Pot cost again from 0", app.cfg["pot_cost"]
 app.cfg["pot_cost"] = 500
 app.clear_repot(confirm=False)
 check("clearing the repot history clears Pot cost too", "pot_cost" not in app.cfg)
+app.cfg["pot_cost"] = 1318160
+app.clear_repot(confirm=False)
+check("...even when the bell was never rung (Pot cost could only grow)", "pot_cost" not in app.cfg)
 app.pots.seen_at = m.time.monotonic() - m.POTS_STALE - 1
 check("not looked at for a while: Pot cost is marked as not up to date", app._pot_cost_text().startswith("~"))
 app.pots.seen_at = m.time.monotonic() - 5                      # (looked at before coming into town)
@@ -689,6 +701,29 @@ box = tk.Frame(app.root)
 app._fill_pots(box, {"bg": "white"}, {"bg": "white"}, 300)
 check("Settings lists the potions, each with its price", len(box.winfo_children()) == 5)
 box.destroy()
+
+# ---- the same potion never becomes two (up to 1.2.1, one player had 13 for 5 potions)
+before = [dict(i) for i in app.cfg["pots"]]
+tinted = [(None if look is None else (look * 0.35 + m.np.array([0.3, 0.12, 0.12], m.np.float32)).astype(m.np.float32), c)
+          for look, c in popup]                                 # (caught as the popup fades: dark blue)
+cut = [(None if look is None else m.np.roll(look, 4, axis=1), c) for look, c in popup]   # (caught sliding in)
+for frames in (tinted, cut):
+    for _ in range(3 * m.NEW_POT_LOOKS):
+        app._pots(frames, m.time.monotonic())
+check(f"looks caught as the popup fades or slides in never become potions of their own ({len(app.cfg['pots'])})",
+      len(app.cfg["pots"]) == 5)
+fresh = m.App.__new__(m.App)                                    # (the overlay started again: no slot remembered)
+fresh._slot_items, fresh._slot_new = {}, {}
+orange = next(i for i, (look, c) in enumerate(popup) if c == 1018)
+shifted = popup[orange][0].copy()
+shifted[:, -2:] = 1.0                                           # (the selected slot, drawn a little differently)
+got = fresh._pot_item(orange, shifted, app.cfg["pots"])[0]
+check(f"a look a little off is still its potion, by its colour ({got and got['name']})",
+      got is not None and got["name"] == "Orange Potion" and len(app.cfg["pots"]) == 5)
+dupes = [dict(i, id=10 + n) for n, i in enumerate(before)] + [dict(before[4], id=20, look=(m.np.asarray(before[4]["look"]) * 0.3).tolist())]
+tidy, changed = m.tidy_items(before + dupes)
+check(f"a list with each potion twice, and one from a faded look, is made one of each ({[i['name'] for i in tidy]})",
+      changed and [i["name"] for i in tidy] == [i["name"] for i in before] and all(len(i.get("looks", [])) == 1 for i in tidy))
 app.session.on = False
 
 # ---- pickups, from the pickup lines: mesos exact, loot priced, potions picked up known; Profit on the card
@@ -711,14 +746,99 @@ app.reader.hwnd, app.reader.last_rect = 1, (100, 50, 1920, 1080)
 app._update_display()
 m.PLATFORM.game_in_front, app.reader.hwnd, app.reader.last_rect = front, hwnd, rect
 cont = app.hud.content
-check(f"the card shows Profit: mesos picked up + loot - potions used ({cont.get('net_label')}: {cont.get('mesos_net')})",
-      cont.get("net_label") == "PROFIT" and cont.get("mesos_net") == "+67" and cont.get("mesos_gained") == "+32")
+check(f"the card shows the mesos picked up and the loot's worth ({cont.get('mesos_gained')}, {cont.get('loot_value')})",
+      cont.get("mesos_gained") == "+32" and cont.get("loot_value") == "+75")
+check(f"...and the net profit, in one number: mesos + loot - potions ({cont.get('net_profit')})", cont.get("net_profit") == "+67")
+check(f"...and every drop since Start, with its worth ({cont.get('drops')}: {cont.get('drop_list')})",
+      cont.get("drops") == "3" and cont.get("drop_list") == [("Lupin's Banana", "3", "+75", "", False)] and "kills" not in cont)
+tiles = {n: hud._tiles(n, hud.W0) for n in (5, 17, 60)}
+check(f"the lists' tiles: a few drops at full size on one line, 17 smaller in two lines, very many in more ({tiles})",
+      tiles[5][2] == 1 and tiles[5][3] == 1.0 and tiles[17][2] == 2 and tiles[17][3] < 1.0 and tiles[60][2] > 2)
+many = {"drop_list": [(f"Item {i}", "1", "-", "") for i in range(17)], "pot_list": []}
+sizes = [hud.card_size("full", 1.0, c=c)[1] for c in ({}, {"drop_list": many["drop_list"][:5]}, many)]
+check(f"...so the card grows with them, but less than a line of full-size tiles for each 7 ({sizes})",
+      sizes[0] == sizes[1] and 0 < sizes[2] - sizes[1] < 2 * hud.LIST_LINE)
+check("...and each list can be turned off", hud.card_size("full", 1.0, c=many, loot=False, pots=False)[1]
+      == sizes[0] - 2 * (hud.LIST_HEAD + hud.LIST_LINE + hud.LIST_PAD + 4)
+      and hud.Art(m.ASSETS).icon("Rib", 40) is not None and hud.Art(m.ASSETS).icon("Not An Item", 40) is None
+      and hud.card_size("session", 1.0, c=many) == hud.card_size("session", 1.0, loot=False, pots=False))
+img = hud.render("full", "brown", 0.5, dict(card_c, drop_list=many["drop_list"] + [("Rib", "39", "+2,223", "")],
+                                             pot_list=[("Orange Potion", "29", "-4,050", "+2")]), app.hud.art)
+check("...drawn without a problem", (img[0] if isinstance(img, tuple) else img).size[1] > 0)
+
+# ---- the training map and its drops: yours to list (Camp 1's come filled in), each with its NPC price
+camp1 = m.DEFAULTS["map_drops"]["Camp 1"]
+check(f"Camp 1's confirmed drops come filled in, at NPC prices, Rib and Pelvic Bone to sell ({len(camp1)} drops)",
+      len(camp1) == 30 and camp1[0] == {"name": "Rib", "price": 57, "npc": 57, "sell": True}
+      and [d["name"] for d in camp1 if d["sell"]] == ["Rib", "Pelvic Bone"]
+      and any(d["name"] == "The Nine Dragons" and d["npc"] == 16500 for d in camp1))
+pf1 = {d["name"]: d for d in m.DEFAULTS["map_drops"].get("Primeval Forest I", [])}
+check(f"Forgotten Hollow's maps come filled in too: their Etc drops to sell at NPC prices ({len(pf1)} on Primeval Forest I)",
+      len(m.DEFAULTS["map_drops"]) >= 21 and pf1.get("Glowing Mushroom Spore") == {"name": "Glowing Mushroom Spore", "price": 39,
+                                                                                   "npc": 39, "sell": True}
+      and pf1["Blue Calas"]["sell"] is False)
+app.cfg["map_drops"] = {"Camp 1": [{"name": "Rib", "price": 57}, {"name": "Pelvic Bone", "price": 63}]}
+app.cfg["training_map"], app.map_name = "", "Camp 1"
+check("on Auto, the training map is the minimap's", app.training_map() == "Camp 1" and app.item_price("Rib") == 57)
+app.cfg["training_map"], app.map_name = "Camp 1", "Perion"
+app.loot = {"rib": ("Rib", 40), "pelvicbone": ("Pelvic Bone", 10), "stifffeather": ("Stiff Feather", 3)}
+check(f"a chosen map's drops price the loot; a drop not on its list isn't counted ({app.loot_value()})",
+      app.loot_value() == 40 * 57 + 10 * 63 and not app.sold("Stiff Feather"))
 box = tk.Frame(app.root)
-app._fill_loot(box, {"bg": "white"}, {"bg": "white"}, 300)
-check("Settings lists the loot, each with its price", len(box.winfo_children()) == 1)
+app._fill_drops(box, {"bg": "white"}, {"bg": "white"}, 300)
+texts = [w.cget("text") for w in box.winfo_children() for w in [w] + list(w.winfo_children()) if isinstance(w, tk.Label)]
+check(f"Settings lists the map's drops, and what was picked up that isn't on the list ({texts[-1:]})",
+      any("Drops on Camp 1" in x for x in texts) and any("Stiff Feather" in x for x in texts))
+box._add("Stiff Feather", 10)
+check("...one click adds it, to sell", app.map_drops()[-1] == {"name": "Stiff Feather", "price": 10, "npc": 10, "sell": True} and app.loot_value() == 40 * 57 + 10 * 63 + 30)
+app.cfg["map_drops"]["Camp 1"][0].update(sell=False)
+check("a drop not marked to sell isn't counted either", app.loot_value() == 10 * 63 + 30)
+app.cfg["map_drops"]["Camp 1"][0].update(sell=True, price=128, npc=57)
+check("drops are valued at the price listed...", app.loot_value() == 40 * 128 + 10 * 63 + 30)
+app.cfg["loot_value_at"] = "npc"
+check("...or, set in Settings, at what an NPC pays", app.loot_value() == 40 * 57 + 10 * 63 + 30)
+app.cfg["loot_value_at"] = "price"
+check("items not on any list are priced at MeowDB's NPC price, which comes with the overlay",
+      app.item_price("Warrior Potion") == 250 and app.item_price("White Potion") == 35)
+box._pick.set("Camp 2")
+box._pick.event_generate("<<ComboboxSelected>>")
+app.root.update()
+check(f"choosing another map shows its list ({app.training_map()}: {app.map_drops()})", app.training_map() == "Camp 2"
+      and app.map_drops() == [])
 box.destroy()
+app.cfg["training_map"], app.map_name, app.loot = "", None, {}
+
+# ---- potions: how many used and how many picked up, each kept apart
+pt = m.PotTracker()
+for counts in ([{1: 100}] * 3 + [{1: 80}] * 2 + [{1: 83}] * 3):
+    used = pt.observe(counts, m.time.monotonic(), True)
+check(f"a rise in the field is potions picked up, kept apart from those used ({used}, {pt.just_picked})",
+      used == {1: -3} and pt.just_picked == {1: 3})
+app.cfg["pots"] = [{"id": 1, "name": "Orange Potion", "price": 150, "look": [[[1.0, 1.0, 1.0]]]}]
+app.pots_used, app.pots_picked = {1: 29}, {1: 2}
+check(f"each potion: used, picked up, price ({app._pot_rows()})", app._pot_rows() == [["Orange Potion", 29, 2, 150]])
+app.pots_used, app.pots_picked = {}, {}
+app.cfg["pot_cost"] = 777
 app.reset()
 check("Reset starts the pickups again from nothing", app.picked_mesos == 0 and not app.loot and not app.pickups_seen)
+check("...and Pot cost", app.cfg["pot_cost"] == 0 and app.session_pot_cost == 0)
+
+# ---- tracking pausing itself: with Save pictures for testing on, the EXP bar and its last readings are kept
+app.cfg["save_captures"] = True
+for i in range(m.CAPTURES):                                     # (a full folder of another kind doesn't stop it)
+    (m.DATA_DIR / "captures").mkdir(parents=True, exist_ok=True)
+    (m.DATA_DIR / "captures" / f"potions-{i}.png").write_bytes(b"")
+app.last_capture = m.Reading("Window", [(None, 61.3)], True, "[61.30%] (the game hides the EXP number)",
+                             m.np.full((24, 120, 3), 60, m.np.uint8))
+app._exp_reads.append((m.time.monotonic() - 3, "[61.30%] (the game hides the EXP number)", "misread, ignored"))
+app._save_stall(m.time.monotonic())
+stalls = list((m.DATA_DIR / "captures").glob("expbar-*.png"))
+read = (m.DATA_DIR / "captures" / "read.txt").read_text(encoding="utf-8")
+check(f"a stall keeps the EXP bar's picture and what was read ({len(stalls)} kept)",
+      len(stalls) == 1 and "paused itself" in read and "misread, ignored" in read)
+app.cfg["save_captures"] = False
+for f in (m.DATA_DIR / "captures").glob("*"):
+    f.unlink()
 app._pickups([("mesos", 99)], m.time.monotonic())
 check("...and before Start, nothing is counted", app.picked_mesos == 0)
 app.session.started, running = True, app.tracker.running
@@ -748,6 +868,94 @@ check("with Save pictures on, a picture and what was read are kept in the data f
       len(saved) == 1 and "('mesos', 15)" in (m.DATA_DIR / "captures" / "read.txt").read_text(encoding="utf-8"))
 app.cfg["save_captures"] = False
 app.session.on = False
+
+# ---- drops not lost: an item line whose newest picture can't be read is read from another; a bad
+# learned picture (1 px wide, as one player's Sapphire Earrings was) is left out, not a crash
+bands = [(b, (int(make_item_font.words(b)[-1][0]), int(make_item_font.words(b)[0][1]))) for b, tab, qty, name
+         in make_item_font.rows("item_rows_test") if name == "Lupin's Banana"][:1]
+blank = (m.np.zeros_like(bands[0][0]), bands[0][1])
+line = msgwatch.Line(0.0, "white", kind="text", band=blank[0], span=blank[1], done=True, pictures=[blank, bands[0]])
+check(f"an item line is read from any of its pictures, not only the last ({app._said([line], 20)})",
+      app._said([line], 20) == [("item", "Lupin's Banana", 1, "Etc")])
+bad_names = list(app.items.names)
+app.items.names.append(["Sapphire Earrings", "Etc", m.np.zeros((43, 1), m.np.float32)])
+check("a 1 px wide learned name picture doesn't stop item lines being read",
+      app._said([line], 20) == [("item", "Lupin's Banana", 1, "Etc")])
+app.items.names = bad_names
+check("...and one is never learned", not app.items._fits(m.np.zeros((43, 1), m.np.float32)))
+
+# ---- EXP/hr and mesos/hr over the session: a map change (or a misread of the map's name) doesn't
+# start the clock again under the mesos picked up since Start
+app.reset()
+app.toggle()
+tr = app.tracker
+tr.__dict__.pop("elapsed", None)                                # (the tracker's own clock: tests above fix it)
+tr.gained, tr._accum, tr.running = 120000, 3600.0, False
+tr.new_session()                                                # (another map)
+tr.gained, tr._accum = 10000, 600.0
+app.pickups_seen, app.picked_mesos, app.timed_mesos = True, 84000, 84000
+front, hwnd, rect = m.PLATFORM.game_in_front, app.reader.hwnd, app.reader.last_rect
+m.PLATFORM.game_in_front = lambda: True
+app.reader.hwnd, app.reader.last_rect = 1, (100, 50, 1920, 1080)
+app._update_display()
+m.PLATFORM.game_in_front, app.reader.hwnd, app.reader.last_rect = front, hwnd, rect
+cont = app.hud.content
+check(f"after a map change, EXP/hr and This session are the session's ({cont.get('rate')}, {cont.get('session')})",
+      cont.get("rate") == m.fmt_num(130000 / 4200 * 3600) and cont.get("session") == "+130,000")
+check(f"...and mesos/hr is the mesos over the same clock ({cont.get('mesos_rate')})",
+      cont.get("mesos_rate") == m.fmt_num(84000 / 4200 * 3600))
+app.reset()
+
+# ---- a session, from Start to End session: each potion and item, kept and shown
+app.reset()
+app.cfg["loot_prices"] = {}
+check("before Start, the main window says how to begin a session", app._session_line() == "Press Start to begin a session.")
+app.level = 57
+app.toggle()                                                    # Start
+began = app.session_began
+app.cfg["pots"] = [{"id": 1, "name": "Orange Potion", "price": 150, "look": [[[1.0, 1.0, 1.0]]]},
+                   {"id": 2, "name": "Lemon", "price": 150, "look": [[[1.0, 1.0, 1.0]]]}]
+app.pots_used = {1: 29, 2: 30}
+app.session_pot_cost = 59 * 150
+app.picked_mesos, app.pickups_seen = 8758, True
+app.loot = {"lupinsbanana": ("Lupin's Banana", 36), "greenmushroo": ("Green Mushroom Cap", 8)}
+tr = app.tracker
+tr.gained, tr.levels, tr.deaths = 120000, 0, 1
+tr.new_session()                                                # (moved to another map: its own numbers start again...)
+tr.gained = 30000
+check(f"...but the session's totals don't ({tr.totals()[0]:,} EXP, {tr.totals()[3]} death)",
+      tr.totals()[0] == 150000 and tr.totals()[3] == 1)
+check(f"the main window shows the session so far ({app._session_line()})",
+      "59 potions" in app._session_line() and "44 items" in app._session_line() and "kill" not in app._session_line())
+sessions_file = m.SESSIONS_PATH
+sessions_file.unlink(missing_ok=True)
+app.sessions = m.SessionStore(sessions_file)
+app.end_session()
+saved = app.sessions.load()
+r = saved[-1] if saved else {}
+check(f"End session saves the results ({ {k: r.get(k) for k in ('exp', 'mesos', 'pot_cost', 'profit', 'loot_value')} })",
+      len(saved) == 1 and r["exp"] == 150000 and "kills" not in r and r["mesos"] == 8758 and r["pot_cost"] == 8850
+      and r["profit"] == -92 and r["loot_value"] == 36 * 37 + 8 * 14 and r["level_start"] == 57 and r["start"] == round(began))
+check(f"...with each potion used and each item picked up ({r.get('pots')}, {r.get('loot')})",
+      r["pots"] == [["Lemon", 30, 0, 150], ["Orange Potion", 29, 0, 150]]
+      and r["loot"] == [["Lupin's Banana", 36, 37], ["Green Mushroom Cap", 8, 14]])
+check("...shows them in a window", app.results_win is not None and app.results_win.winfo_exists())
+check("...and starts afresh for the next Start", not app.session.started and not app.pots_used
+      and app.session_began is None and app.tracker.totals()[0] == 0 and app._start_text == "Start")
+app.end_session()
+check("ending with no session going saves nothing", len(app.sessions.load()) == 1 and "Nothing to end" in app.status.get())
+png = Path(tempfile.mkdtemp()) / "results.png"
+real_ask, m.filedialog.asksaveasfilename = m.filedialog.asksaveasfilename, lambda **k: str(png)
+app.results_win._save()
+m.filedialog.asksaveasfilename = real_ask
+check("Save image saves the results as a picture", png.is_file() and m.Image.open(png).size[0] == 2 * 760)
+app.open_sessions()
+check("Past sessions lists the sessions ended", len(app.sessions_win._rows) == 1)
+app.results_win.destroy()
+app.sessions_win._rows[0].event_generate("<Button-1>")
+check("...and a click shows that one's results", app.results_win.winfo_exists())
+app.results_win.destroy()
+app.sessions_win.destroy()
 
 check("the typeface is the bundled one, or it fell back cleanly", app._own_fonts in (True, False) and bool(app.theme.fam["extra"]))
 app.close()
