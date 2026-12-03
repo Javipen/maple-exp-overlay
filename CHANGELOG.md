@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.3.1
+
+- **Message lines read letter by letter, in the game's own font.** At UI Size "Ideal Ratio" the game
+  draws its messages in a pixel font scaled by a whole number (2x at 4K), so a letter is always the
+  same pixels. A line is shrunk back to the font's own size and each letter told by its exact pixels:
+  the item's name is then read as the game wrote it and only has to be found on the list, with no
+  Tesseract. A name cut short ("Green Mushroo...") is the one it starts. The letters are learned
+  from the lines whose text is known (EXP and mesos lines, and item lines once named), kept in the
+  data folder, and the overlay comes with the ones learned from real 4K pictures. EXP and mesos lines
+  whose digits weren't read are read this way too. On 4 minutes of saved pictures, the half not
+  learned from: 777 lines read exactly, none wrong; 97 left to the other readers (a letter not seen
+  yet, or not crisp). At other UI sizes the font isn't exact, and the readers before take over.
+- **Drops matched to the map's drop list first.** The drops listed for the training map and the map
+  you're on (Settings) are tried first: a half-read or cut-short name is clearer among a few.
+- **Kills and drops at a smaller UI size.** At a smaller UI (EXP digits 14 px at 4K instead of 20,
+  as "Ideal Ratio" gave) not one message line was read: no drops, and while the game hides the
+  EXP number, EXP only moved when the % did. The rows were looked for where the EXP digits' size
+  puts them, 3-6 px off where the game draws them, and the reader allows 2. Each row is now looked
+  for where its letters are. On that session's pictures: 1,452 of 1,461 EXP and mesos lines read
+  (none before).
+- **Item names from fading lines.** Tesseract's picture of a line counted only near-white letters,
+  so a line that had started to dim lost half its strokes; it now goes by the line's own brightest
+  letters. And a "(" read as "f", "t", "l" or "I" before the tab ("fEtc)") no longer loses the line.
+  When the end of a line ("x1 earned. (Etc)") is read by sight, Tesseract is asked about the name
+  only, so a misread end can't lose it. On that session's drop lines: 86 of 88 read, the right
+  names (none before); the two left were half covered.
+- **The level comes from the status bar.** From 1,000,000 EXP the game shows only the %, which
+  can't tell one level from another, so the overlay used the level it had saved last time. When
+  that went stale it stayed wrong (Lv 74 at Lv 81), along with EXP left, time to level and every
+  EXP worked out from the %. It now reads "LV. 81" itself: white digits on orange tiles in a pixel
+  font of their own, matched pixel by pixel (no Tesseract needed), at any window size. When it
+  differs from the tracker's level for a few seconds, the status bar's wins; the change isn't
+  counted as EXP gained or lost. View capture shows what it read.
+
 ## 1.3.0
 
 - **Potions put in storage aren't potions used.** Any drop in a potion's count was counted as used,

@@ -49,6 +49,7 @@ import ocr
 import report
 from hud import LAYOUTS as HUD_LAYOUTS, THEMES as HUD_THEMES, HudCard
 from msgwatch import GH0 as GH0_MSG, Font as MessageFont, MessageWatcher, stack_area
+import glyphs
 from itemwatch import ItemReader
 from session_report import SessionStore, render as render_results
 from potwatch import (KEEP_LOOKS, KIN_LOOK, SAME_LOOK, SLOT_LOOK, PotReader, clean_look, guess_item, look_gap,
@@ -86,7 +87,7 @@ def _local_only():
 
 _local_only()
 
-VERSION = "1.3.0"                  # the local-only edition (based on Maple Classic Exp Overlay 0.9.10-beta)
+VERSION = "1.3.1"                  # the local-only edition (based on Maple Classic Exp Overlay 0.9.10-beta)
 WINDOW_TITLE = "Maple Classic Exp Overlay"    # the version is shown in Settings
 OLD_TITLES = ("Maple EXP/hr",)               # what versions before 0.9.3 were called
 
@@ -720,6 +721,152 @@ def read_job(bgr, x0, cy, g, debug=None):
     return give_up(f"it reads \"{text}\", which isn't a class it knows")
 
 
+# --------------------------------------------------------------------------- the level ("LV. 81")
+#
+# The status bar shows the level as white digits on orange tiles, in a blocky pixel font of its own
+# (not the EXP number's): each tile is 11 x 13 of the game's pixels, the digit 7 x 7 in its middle,
+# drawn bigger with the rest of the UI. A digit is told by laying it on a 7 x 7 grid and comparing it
+# with these (drawn from the game: Lv 10-19, 25-55 in recordings, and "81" at 4K).
+LV_FONT = {
+    "0": [".#####.", "##...##", "##...##", "##...##", "##...##", "##...##", ".#####."],
+    "1": ["...##..", "..###..", "...##..", "...##..", "...##..", "...##..", "...##.."],
+    "2": ["######.", ".....##", ".....##", ".#####.", "##.....", "##.....", "#######"],
+    "3": ["######.", ".....##", ".....##", "..####.", ".....##", ".....##", "######."],
+    "4": ["....##.", "..####.", ".##.##.", "##..##.", "#######", "....##.", "....##."],
+    "5": ["#######", "##.....", "##.....", "######.", ".....##", ".....##", "######."],
+    "6": [".#####.", "##.....", "##.....", "######.", "##...##", "##...##", ".#####."],
+    "7": ["#######", ".....##", "....##.", "...##..", "...##..", "...##..", "...##.."],
+    "8": [".#####.", "##...##", "##...##", ".#####.", "##...##", "##...##", ".#####."],
+    "9": [".#####.", "##...##", "##...##", ".######", ".....##", ".....##", ".#####."],
+}
+LV_SIZE = 21                    # digits are compared on a grid this big (3 x 7)
+
+
+def _lv_patch(img):
+    p = cv2.resize(img.astype(np.float32), (LV_SIZE, LV_SIZE), interpolation=cv2.INTER_AREA)
+    p = cv2.GaussianBlur(p, (3, 3), 0)
+    return (p - p.mean()) / (p.std() + 1e-6)
+
+
+LV_BITS = {d: cv2.resize(np.array([[c == "#" for c in row] for row in rows], np.float32),
+                         (LV_SIZE, LV_SIZE), interpolation=cv2.INTER_NEAREST) for d, rows in LV_FONT.items()}
+LV_PATCHES = {d: _lv_patch(bits) for d, bits in LV_BITS.items()}
+
+
+def _lv_digit(white, tile):
+    """The digit on one level tile ((x, y, w, h) in white's coordinates), or None if unclear."""
+    x, y, w, h = tile
+    x0, y0 = int(round(x)), int(round(y))
+    area = white[y0:y0 + int(round(h)), x0:x0 + int(round(w))]
+    if area.shape[0] < 6 or area.shape[1] < 5:
+        return None
+    # A digit is there: some of the tile is near white, and a fair part of its middle is light.
+    core = area[int(0.2 * area.shape[0]):int(0.8 * area.shape[0]), int(0.15 * area.shape[1]):int(0.85 * area.shape[1])]
+    lit = (core > 0.55).mean() if core.size else 0
+    if area.max() < 0.75 or not 0.08 <= lit <= 0.75:
+        return None
+    # The tile on a grid of 3 x 3 squares per pixel of the game's font: the digit is at 2-9 across, 3-10 down.
+    big = cv2.copyMakeBorder(cv2.resize(area.astype(np.float32), (33, 39), interpolation=cv2.INTER_AREA),
+                             3, 3, 3, 3, cv2.BORDER_CONSTANT, value=0)
+    # (up to one of the font's pixels up or down, a third of one sideways: a blurry edge can make the
+    # tile look a bit smaller. A whole pixel sideways would let a "1" pass for a "4".)
+    best_of, cell_of = {}, {}
+    for dy in (-3, -2, -1, 0, 1, 2, 3):
+        for dx in (-1, 0, 1):
+            cell = big[12 + dy:33 + dy, 9 + dx:30 + dx]
+            if cell.max() <= 0:
+                continue
+            got = _lv_patch(cell)
+            for d, p in LV_PATCHES.items():
+                score = float((got * p).mean())
+                if score > best_of.get(d, -1.0):
+                    best_of[d], cell_of[d] = score, cell
+    if len(best_of) < 2:
+        return None
+    scores = sorted(((v, d) for d, v in best_of.items()), reverse=True)
+    (best, digit), (second, other) = scores[0], scores[1]
+    if best < 0.55:
+        return None
+    if best - second >= 0.06:
+        return digit
+    # Close (an 8 and a 0 differ only in the middle bar): look just where the two differ. Where only
+    # the best one has white, it should be clearly brighter than where only the runner-up has.
+    if best < 0.7:
+        return None
+    cell = cell_of[digit]
+    cell = (cell - cell.min()) / (np.ptp(cell) + 1e-6)
+    diff = LV_BITS[digit] - LV_BITS[other]
+    mine, theirs = cell[diff > 0.5], cell[diff < -0.5]
+    lit = (mine.mean() if mine.size else 0.5) - (theirs.mean() if theirs.size else 0.5)
+    return digit if lit >= 0.25 else None
+
+
+def _lv_tiles(b):
+    """A blob of orange as level tiles: one, or 2-3 that blur together in a small window (each is 11
+    of the font's pixels wide, with 1 between them)."""
+    px = b.h / 13.0
+    n = int(round((b.w / px + 1) / 12.0))
+    if n <= 1:
+        return [(b.x, b.y, b.w, b.h)]
+    w = (b.w - (n - 1) * px) / n
+    return [(b.x + k * (w + px), b.y, w, b.h) for k in range(n)]
+
+
+def read_level(bgr, g=None, debug=None):
+    """The level shown in the status bar ("LV. 81") somewhere in this shot, or None if it can't be
+    read clearly. g: the EXP digits' height, if known (the tiles are about 1.7 of it).
+    debug: a dict to fill with "boxes" (the tiles found) and, if it gave up, "why"."""
+    if debug is not None:
+        debug.clear()
+        debug.update(boxes=[], why="")
+
+    def give_up(why):
+        if debug is not None:
+            debug["why"] = why
+        return None
+
+    if bgr is None or bgr.size == 0:
+        return give_up("the status bar is off screen here")
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    hue, sat, val = cv2.split(hsv)
+    orange = (sat > 120) & (val > 150) & (hue >= 5) & (hue <= 25)
+    _, blobs = _blobs(orange)
+    blobs = [b for b in blobs if b.h >= 6 and (g is None or 1.1 * g <= b.h <= 2.6 * g)]
+    tiles = sorted((t for b in blobs if 0.7 * b.h <= b.w <= 3.4 * b.h for t in _lv_tiles(b)),
+                   key=lambda t: t[0])
+    tiles = [t for t in tiles if 0.7 * t[3] <= t[2] <= 1.1 * t[3]]
+    # Tiles of one number: side by side, the same size, on one line.
+    groups = []
+    for t in tiles:
+        group = next((g_ for g_ in groups if abs(t[1] - g_[-1][1]) <= 0.2 * t[3]
+                      and abs(t[3] - g_[-1][3]) <= 0.15 * t[3]
+                      and -1 <= t[0] - (g_[-1][0] + g_[-1][2]) <= 0.5 * t[2]), None)
+        if group:
+            group.append(t)
+        else:
+            groups.append([t])
+    # How white: orange has next to no blue and white is all blue, so blue says how much of a pixel is
+    # the digit, also where the game blurred a thin bar of it half into the orange.
+    white = bgr[..., 0].astype(np.float32) / 255.0
+    found = set()
+    for group in groups:
+        if len(group) > 3:
+            continue
+        digits = [_lv_digit(white, t) for t in group]
+        if None in digits or digits[0] == "0":
+            continue
+        level = int("".join(digits))
+        if 1 <= level <= len(EXP_TABLE):
+            found.add(level)
+            if debug is not None:
+                debug["boxes"].append((int(group[0][0]), int(group[0][1]), int(group[-1][0] + group[-1][2]),
+                                       int(group[-1][1] + group[-1][3]), "exp"))
+    if len(found) != 1:
+        return give_up("can't find the level's orange tiles" if not found else
+                       f"more than one level-like number in view ({sorted(found)})")
+    return found.pop()
+
+
 def _whiteness(bgr):
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
     return np.clip((hsv[..., 2] - 150) / 90, 0, 1) * np.clip((80 - hsv[..., 1]) / 50, 0, 1)
@@ -1308,6 +1455,11 @@ class ScreenReader:
         self.map_seen_at = None     # when the minimap's name box was last seen (so a map change would have shown)
         self.last_rect = None       # where the game window was at the last look (x, y, w, h)
         self.next_job_read = 0.0
+        self.level = None           # the level the status bar shows ("LV. 81"), once read the same twice
+        self.level_at = None        # when a reading last agreed with it (time.monotonic())
+        self.level_why = ""         # why the last try couldn't read it
+        self._level_last = None     # the last reading, to be confirmed by the next
+        self.next_level_read = 0.0
 
     def use_window(self):
         self.mode, self.hwnd, self.box = "window", None, None
@@ -1355,6 +1507,7 @@ class ScreenReader:
             reading = self._read_extras(sct, rect, reading._replace(map=name, note=note))
             if self.exp_anchor and self.mode == "window":
                 self._read_job(sct, rect)
+                self._read_level(sct, rect)
         return reading
 
     def map_blind_seconds(self):
@@ -1384,7 +1537,28 @@ class ScreenReader:
                     own_rect=self.own_rect, covering=covering, exp_box=self.box, exp_misses=self.misses,
                     map_box=self.map_box, map_unread=self.map_unread, mesos_box=self.mesos_box,
                     mesos_fails=self.mesos_fails, two_boxes=self.two_boxes, mesos_learned=self.mesos_digits.complete,
-                    party_area=self.party_area, job_why=(self.job_look or {}).get("why") or "")
+                    party_area=self.party_area, job_why=(self.job_look or {}).get("why") or "",
+                    level=self.level, level_why=self.level_why)
+
+    def _read_level(self, sct, rect):
+        """Reads the level from the status bar every couple of seconds (no Tesseract needed: see
+        read_level). Taken once two readings in a row agree."""
+        now = time.monotonic()
+        if now < self.next_level_read:
+            return
+        self.next_level_read = now + 2.0
+        wx, wy, _, _ = rect
+        ax, ay = self.exp_anchor
+        g = self.gh
+        # The tiles are 45-55 EXP digits left of the EXP number (more while the game hides it).
+        x0, y0, w, h = wx + int(ax - 80 * g), wy + int(ay - 3 * g), int(75 * g), int(6 * g)
+        shot = self._hide_own(grab(sct, x0, y0, w, h))
+        look = {}
+        level = read_level(shot[0], g, look) if shot else None
+        self.level_why = "" if level else (look.get("why") or "the status bar is off screen")
+        if level and level == self._level_last:
+            self.level, self.level_at = level, now
+        self._level_last = level
 
     def _read_job(self, sct, rect):
         """Reads the class from the status bar now and then (it only changes at a job advance)."""
@@ -1851,6 +2025,19 @@ class ExpTracker:
             self.req, self._req_exact, self._table_level = EXP_TABLE[level - 1], True, level
             return level
         return None
+
+    def set_level(self, level):
+        """The level the status bar shows ("LV. 81"), which beats any other way of knowing it: its EXP
+        from the table, if that isn't the one in use. Counting carries on from the next reading (the
+        change itself isn't counted as EXP gained or lost). Returns True if it changed anything."""
+        if not 1 <= level <= len(EXP_TABLE) or (self._req_exact and self.req == EXP_TABLE[level - 1]):
+            return False
+        self.assume_level(level)
+        self._seen.clear()
+        self._misfits, self._pending, self._pending_lvl, self._level_start = 0, None, None, None
+        self.exp = self.pct = None
+        self.kill_hint = 0.0
+        return True
 
     def _from_pct(self, p):
         """The EXP at p% while the game hides the number: the last EXP plus the kills seen since,
@@ -3110,6 +3297,7 @@ class App:
         self.map_hidden, self.map_back_at = False, None     # the minimap's name out of sight for a few seconds
         self.found_at = None                # when the EXP bar was first read for this level
         self.level_up_at = None
+        self._level_off = None              # since when the status bar's level hasn't matched the tracker's
         self.died_at = None
         self.log_open = False
         self.settings_win = None
@@ -3181,6 +3369,13 @@ class App:
         except Exception as e:
             self.items = None
             log_error("loading the item font", e)
+        try:                                    # (the game's font, letter by letter: see glyphs.py)
+            if self.items:
+                self.items.letters = glyphs.GlyphFont(DATA_DIR / "msg_glyphs.npz", shipped=ASSETS / "msg_glyphs.npz")
+        except Exception as e:
+            log_error("loading the message letters", e)
+        self._letters_saved = time.monotonic()
+        self._likely_key = None                 # the drops the item reader was told to try first
         self._kill_exp = deque(maxlen=200)      # (when, EXP) for each kill seen in the messages
         self._last_kill_at = -1e9
         self._hud_pending = None                # an EXP rise seen once, waiting for the next reading to agree
@@ -4247,8 +4442,16 @@ class App:
         for line in lines:
             if line.kind in ("exp", "bonus"):
                 out.append(("exp", line.amount))
+                self._learn_letters(line, gh)
             elif line.kind == "mesos":
                 out.append(("mesos", line.amount))
+                self._learn_letters(line, gh)
+            elif line.kind == "text" and line.colour != "white" and self.items and line.band is not None:
+                # A yellow line whose amount wasn't read by its digits: an EXP or party bonus line,
+                # read letter by letter if it can be (nothing else reads yellow lines).
+                got = self._by_letters(line.pictures or [(line.band, line.span)], gh)
+                if got and got[0] == "exp":
+                    out.append(got)
             elif line.kind == "text" and line.colour == "white" and self.items and line.band is not None:
                 pictures = line.pictures or [(line.band, line.span)]
                 try:
@@ -4264,7 +4467,58 @@ class App:
                     out.append(("unread",))         # (counted: the session says how many drops it missed)
                     if self.cfg.get("save_captures"):
                         self._save_capture("unread", pictures[0][0], f"an item line not read (span {pictures[0][1]})")
+        self._save_letters()
         return out
+
+    def _by_letters(self, pictures, gh):
+        """A line read letter by letter (glyphs.py) from any of its pictures, or None."""
+        letters = self.items.letters if self.items else None
+        if letters is None:
+            return None
+        try:
+            for band, span in pictures:
+                line = glyphs.native(band, span, gh)
+                got = self.items._by_letters(line) if line is not None else None
+                if got:
+                    return got
+        except Exception as e:
+            log_error("reading a line letter by letter", e)
+        return None
+
+    def _learn_letters(self, line, gh):
+        """An EXP, party bonus or mesos line read clearly by its digits teaches the letters it's made of
+        (its text is known): they're then known in item names too."""
+        letters = self.items.letters if self.items else None
+        if letters is None or line.band is None or not line.span or not any(t[2] for t in line.tries):
+            return
+        try:
+            mask = glyphs.native(line.band, line.span, gh)
+            if mask is not None:
+                letters.learn(mask, glyphs.text_of(line.kind, line.amount))
+        except Exception as e:
+            log_error("learning letters", e)
+
+    def _save_letters(self, now=None):
+        """The letters learned, kept in the data folder (at most once a minute while running)."""
+        letters = self.items.letters if self.items else None
+        now = time.monotonic() if now is None else now
+        if letters is None or not letters.changed or now - self._letters_saved < 60:
+            return
+        self._letters_saved = now
+        try:
+            letters.save()
+        except Exception as e:
+            log_error("saving the letters learned", e)
+
+    def _set_likely(self):
+        """The item reader tries the drops listed for the training map and the map you're on first."""
+        if not self.items:
+            return
+        maps = (self.training_map(), self.map_name or "")
+        names = sorted({d["name"] for m in maps if m for d in self.map_drops(m)})
+        if names != self._likely_key:           # (a map change, or the list edited in Settings)
+            self._likely_key = names
+            self.items.set_likely(names)
 
     def _save_capture(self, kind, img, what):
         """Settings > Save pictures for testing: keeps a picture, and what was read from it, in the data
@@ -4603,10 +4857,12 @@ class App:
                 self.party = r.party
         if self.reader.job:
             self.job = self.reader.job
+        self._screen_level(now)
         if r.map:
             self.map_read = r.map                       # as read (kept on record if renamed)
             # A slightly misread name of the map you're on still counts as that map.
             self.map_name = self.autolog.canonical(r.map, also=(self.map_name, self.session.map))
+            self._set_likely()
             waiting = self.session.waiting
             self.session.map_seen(self.map_name)
             self._after_pause_check(waiting)
@@ -4686,6 +4942,24 @@ class App:
             self.cfg["last_level"] = self.level           # (for a start while the game hides the number)
             save_config(self.cfg)
         self._log_tick(now)
+
+    def _screen_level(self, now):
+        """The level the status bar shows ("LV. 81") beats a level remembered from last time or worked
+        out from the EXP: when they differ for a few seconds, the tracker takes the status bar's (and
+        counts on from the next reading). Readings from before the last level-up don't count."""
+        r, t = self.reader, self.tracker
+        seen = r.level
+        if not seen or r.level_at is None or (self.level_up_at and r.level_at < self.level_up_at + 1):
+            self._level_off = None
+            return
+        if level_for_req(t.req) == seen:
+            self._level_off = None
+            return
+        if self._level_off is None:
+            self._level_off = now
+        if t.req is None or now - self._level_off >= 5:
+            t.set_level(seen)
+            self.level, self._level_off = seen, None
 
     def _status_for(self, note):
         """What the status line says while the EXP bar is being read (details: View capture)."""
@@ -5290,6 +5564,9 @@ class App:
             how = f"Class. Not read: {look.get('why') or 'no clear look yet'}"
         else:
             how = "Class. Not read yet (it's tried every few seconds once the EXP bar is found)"
+        r = self.reader
+        how += (f"\nLevel (the status bar's LV). Read: {r.level}" if r.level else
+                f"\nLevel (the status bar's LV). Not read: {r.level_why or 'not tried yet'}")
         return (look or {}).get("image"), (look or {}).get("boxes", []), how
 
     def view_capture(self):
@@ -5529,6 +5806,7 @@ class App:
     def close(self):
         self._note_flush()
         self.stop_evt.set()
+        self._save_letters(now=float("inf"))
         try:
             self._remember_log_size()
         except Exception as e:

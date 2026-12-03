@@ -103,6 +103,25 @@ def feature(bgr, s):
     return (np.clip((L - FEAT_LOW * peak) / ((0.95 - FEAT_LOW) * peak), 0, 1) * near).astype(np.float32)
 
 
+def _row_centre(img, y, s):
+    """Where a row's line really is, near y (where the UI's size says): the middle of its letters.
+    The rows aren't always where the EXP digits' size puts them (at one UI size, 3-6 px off: their
+    height is only known to a pixel), and the reader allows 2. A row with too few letters stays at y."""
+    pitch = PITCH * s
+    centre = y
+    for half in (0.5 * pitch, 0.4 * pitch):            # (the second time, clear of the rows next to it)
+        y0 = max(0, int(round(centre - half)))
+        y1 = min(img.shape[0], int(round(centre + half)) + 1)
+        if y1 - y0 < 3:
+            return int(round(y))
+        edge, _ = edges(img[y0:y1, img.shape[1] // 2:], s)
+        prof = edge.sum(axis=1).astype(np.float64)
+        if prof.sum() < 20 * s:
+            return int(round(y))
+        centre = y0 + float((prof * np.arange(len(prof))).sum() / prof.sum())
+    return int(round(centre)) if abs(centre - y) <= 0.35 * pitch else int(round(y))
+
+
 def _ncc(a, b):
     a = a - a.mean()
     b = b - b.mean()
@@ -248,7 +267,7 @@ class MessageWatcher:
         W = img.shape[1]
         guess = W - EDGE_IN * s if self.edge is None else self.edge
         for k, y in enumerate(row_middles(img.shape[0], gh)):
-            yc = int(round(y))
+            yc = _row_centre(img, y, s)
             m = int(round(4 * s))               # (room for the reader to line the shapes up)
             band = img[max(0, yc - h - m):yc + h + 1 + m]
             bands.append(band)
@@ -402,3 +421,4 @@ class MessageWatcher:
             line.band = line.band.copy()
         line.done = True
         out.append(line)
+

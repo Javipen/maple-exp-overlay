@@ -35,6 +35,7 @@ def pump(seconds=0.0):
 m.save_config({**m.DEFAULTS, "hotkeys_on": False, "pos": [60, 60]})
 root = m.tk.Tk()
 app = m.App(root, m.DigitTemplates.load())
+app.reader._read_level = lambda sct, rect: None        # (tests set the status bar's level themselves: not the game's, if it's open)
 app.messages = None                     # (the tests don't watch the real screen's messages: what's there is told to it)
 root.update()
 t, meso = app.tracker, app.meso
@@ -638,8 +639,81 @@ for _ in range(8):
 check(f"...and if it doesn't fit, it waits for an EXP gain without calling the reading a failure "
       f"(req {app.tracker.req}, rejected {app.rejected})",
       app.tracker.req is None and app.rejected == 0 and app._state()[1] != "Can't read the EXP bar")
+# ---- the status bar's level beats a stale one from last time (it said Lv 74 at Lv 81)
+hidden_81 = blank._replace(where="Reading", candidates=[(None, 36.24)], confident=True)
+app.session = m.Session(120)
+app.tracker, app.meso = app.session.exp, app.session.meso
+app.cfg["last_level"], app.level, app.level_up_at, app._level_off = 74, None, None, None
+app.reader.level, app.reader.level_at = 81, m.time.monotonic()
+for _ in range(3):
+    app._handle(hidden_81)
+check(f"starting while the game hides the EXP number, the level read off the status bar is used, "
+      f"not last time's (Lv {m.level_for_req(app.tracker.req)}, saved {app.cfg['last_level']})",
+      app.tracker.req == m.EXP_TABLE[80] and app.level == 81 and app.cfg["last_level"] == 81)
+app.session = m.Session(120)
+app.tracker, app.meso = app.session.exp, app.session.meso
+app.cfg["last_level"], app.level, app._level_off = 74, None, None
+app.reader.level, app.reader.level_at = None, None
+for _ in range(3):
+    app._handle(hidden_81)
+check("with no level read yet, last time's is assumed", app.tracker.req == m.EXP_TABLE[73])
+app.reader.level, app.reader.level_at = 81, m.time.monotonic()
+app._handle(hidden_81)
+check("a different level on the status bar isn't taken straight away", app.tracker.req == m.EXP_TABLE[73])
+app._level_off -= 6
+gained = app.tracker.gained
+for _ in range(3):
+    app._handle(hidden_81)
+check(f"...but after a few seconds it is, without counting the change as EXP (gained {app.tracker.gained - gained})",
+      app.tracker.req == m.EXP_TABLE[80] and app.level == 81 and app.tracker.gained == gained
+      and app.cfg["last_level"] == 81)
+app.reader.level_at = m.time.monotonic() - 10
+app.level_up_at = m.time.monotonic()
+app.reader.level = 80
+app._level_off = m.time.monotonic() - 60
+app._handle(hidden_81)
+check("a level read before the last level-up isn't used", app.tracker.req == m.EXP_TABLE[80])
+app.reader.level, app.reader.level_at, app.level_up_at, app._level_off = None, None, None, None
+
 app.session = saved_session
 app.tracker, app.meso = app.session.exp, app.session.meso
+
+# ---- message lines read letter by letter in the game's font (glyphs.py), with no Tesseract
+import msgwatch as _mw
+real_ok, m.tesseract_ok = m.tesseract_ok, False
+_rows, _bands = _mw.MessageWatcher(_mw.Font(m.ASSETS)).rows(
+    m.cv2.imread(str(Path(__file__).parent / "frames" / "msg_stack_gh14_b.png")), 14.0)
+_lines = [(r, b) for r, b in zip(_rows, _bands) if r]
+_r, _b = next((r, b) for r, b in _lines if r.said[0] == "text")
+item_line = _mw.Line(0.0, "white", kind="text", band=_b, span=(_r.left, _r.right),
+                     pictures=[(_b, (_r.left, _r.right))], tries=[("text", None, False)], done=True)
+check(f"a drop line is read letter by letter, Tesseract off ({app._said([item_line], 14.0)})",
+      app._said([item_line], 14.0) == [("item", "Duskmander Tail", 1, "Etc")])
+_r, _b = next((r, b) for r, b in _lines if r.said[0] == "exp")
+yellow = _mw.Line(0.0, "yellow", kind="text", band=_b, span=(_r.left, _r.right),
+                  pictures=[(_b, (_r.left, _r.right))], tries=[(None, None, False)], done=True)
+check("a yellow line whose digits weren't read is read letter by letter as EXP",
+      app._said([yellow], 14.0) == [("exp", _r.said[1])])
+app.items.letters.changed = False
+_r, _b = next((r, b) for r, b in _lines if r.said[0] == "bonus")
+exp_line = _mw.Line(0.0, "yellow", kind="bonus", amount=_r.said[1], band=_b, span=(_r.left, _r.right),
+                    tries=[("bonus", _r.said[1], True)], done=True)
+check("a party bonus line read by its digits counts as EXP, and teaches its letters",
+      app._said([exp_line], 14.0) == [("exp", _r.said[1])] and app.items.letters.changed)
+app._save_letters(now=float("inf"))
+check("the letters learned are kept in the data folder", (m.DATA_DIR / "msg_glyphs.npz").is_file())
+saved_drops = (app.cfg.get("map_drops"), app.cfg.get("training_map"))
+app.cfg["map_drops"] = {"Camp 1": [{"name": "Rib", "price": 0}, {"name": "Pelvic Bone", "price": 0}]}
+app.cfg["training_map"] = "Camp 1"
+app._set_likely()
+check(f"the training map's drops are tried first ({app.items.likely})",
+      sorted(app.items.likely.get("Etc", [])) == ["Pelvic Bone", "Rib"])
+app.cfg["map_drops"], app.cfg["training_map"] = saved_drops
+for _k in ("map_drops", "training_map"):
+    if app.cfg.get(_k) is None:
+        app.cfg.pop(_k, None)
+app._set_likely()
+m.tesseract_ok = real_ok
 
 # ---- the repot bell's history can be cleared
 app.cfg["repot"] = {"mesos": 1252407, "at": m.time.time() - 600, "trip": 1239820, "trips": 16}

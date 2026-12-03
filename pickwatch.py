@@ -15,7 +15,9 @@ import numpy as np
 
 _AMOUNT = re.compile(r"\+\s*(\d[\d,]*)(.?)")
 # "earned" as it's read: earned, eared, eamed, carned...
-_ITEM = re.compile(r"^(?P<name>.*?)\s*(?:[xX×]\s*(?P<qty>\d{1,4})\b)?[^A-Za-z]{0,3}\s*\b[eEcC][aA]\w{1,4}[dD]\b.*?[(\[{]\s*(?P<tab>[A-Za-z]{2,6})")
+# (The "(" before the tab is read as "f", "t", "l", "I" or "|" now and then, at small sizes: "fEtc)".)
+_ITEM = re.compile(r"^(?P<name>.*?)\s*(?:[xX×]\s*(?P<qty>\d{1,4})\b)?[^A-Za-z]{0,3}\s*\b[eEcC][aA]\w{1,4}[dD]\b.*?"
+                   r"(?:[(\[{|]|\s[ftlI1](?=[EUSC][a-z]))\s*(?P<tab>[A-Za-z]{2,6})")
 TABS = {"etc": "Etc", "use": "Use", "equip": "Equip", "eqp": "Equip", "setup": "Setup", "cash": "Cash"}
 
 
@@ -58,7 +60,13 @@ def line_pictures(bgr, line, text_h):
     pad = int(0.8 * text_h)
     crop = bgr[max(0, int(y - pad)):int(y + pad), max(0, x0 - int(0.3 * text_h)):x1 + int(0.3 * text_h)]
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    whiteness = np.clip((hsv[..., 2].astype(np.float32) - 120) / 110, 0, 1) * (hsv[..., 1] <= 70)
+    # White as the line's own brightest letters are: a line starts to dim a few tenths of a second in,
+    # and a grey one (letters ~170 bright) lost half its strokes when "white" meant 230 or so.
+    V = hsv[..., 2].astype(np.float32)
+    grey = hsv[..., 1] <= 70
+    peak = float(np.percentile(V[grey], 99)) if grey.sum() >= 20 else 230.0
+    low = min(120.0, 0.6 * peak)
+    whiteness = np.clip((V - low) / max(40.0, peak - low), 0, 1) * grey
     pictures = []
     for target in (36, 48):
         s = target / text_h

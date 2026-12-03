@@ -120,5 +120,13 @@ check(f"a flash over the stack adds nothing ({sorted(g for g, _ in got)})",
 got = run([], 3)
 check("an empty stack: nothing", got == [])
 
+# ---- a smaller UI (EXP digits 14 px, 70% of 4K): the rows aren't quite where that size puts them
+# (3-6 px off), so each row is found where its letters are. Real stacks from a 4K game at that UI size.
+for name, want in (("msg_stack_gh14_a", [("mesos", 16), ("bonus", 8), ("exp", 26), ("bonus", 6), ("exp", 21), ("bonus", 6)]),
+                   ("msg_stack_gh14_b", [("bonus", 8), ("exp", 26), ("bonus", 3), ("exp", 9), ("text", None), ("mesos", 41)])):
+    rows, _ = mw.MessageWatcher(font).rows(cv2.imread(str(FRAMES / f"{name}.png")), 14.0)
+    got = [r.said[:2] for r in rows if r]
+    check(f"at a 70% UI, every line of a real stack reads ({name}: {got})", got == want)
+
 print("\nALL PASSED" if not failures else f"\n{failures} FAILED")
 sys.exit(1 if failures else 0)
