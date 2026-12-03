@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (in testing)
+## 1.3.0
 
 - **Potions put in storage aren't potions used.** Any drop in a potion's count was counted as used,
   wherever it happened, so potions put in storage (or sold, or traded) were too: one 8-hour session
