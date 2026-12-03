@@ -232,5 +232,53 @@ if m.tesseract_ok:
 else:
     print("     (Tesseract isn't installed: class reading not tested)")
 
+# ---- the level in the status bar ("LV. 81"): white pixel-font digits on orange tiles
+real = cv2.imread(str(FRAMES / "level_81-3840x2160.png"))   # (cut from a 4K screenshot: no names in it)
+for k in (1.0, 0.75, 0.5):
+    img = real if k == 1 else cv2.resize(real, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    check(f"the real status bar's LV 81 reads as 81 at {k:g} of 4K", m.read_level(img) == 81)
+check("...also given the EXP digits' height", m.read_level(real, 14.0) == 81)
+check("...and not when told the UI is a different size", m.read_level(real, 5.0) is None)
+
+
+def lv_tiles(level, px, smooth, bg):
+    """The level drawn the game's way: an 11 x 13 orange tile per digit, 1 pixel apart, the digit
+    7 x 7 in white from the 3rd column and 4th row; px screen pixels per pixel of the font."""
+    digits = str(level)
+    font = np.zeros((13, 12 * len(digits) - 1), np.uint8)
+    pic = np.zeros((13, 12 * len(digits) - 1, 3), np.uint8)
+    for i, d in enumerate(digits):
+        pic[:, 12 * i:12 * i + 11] = (20, 130, 250)                 # orange (BGR)
+        for y, x in ((0, 0), (0, 10), (12, 0), (12, 10)):          # rounded corners
+            pic[y, 12 * i + x] = 0
+        for r, row in enumerate(m.LV_FONT[d]):
+            for c, ch in enumerate(row):
+                if ch == "#":
+                    font[3 + r, 12 * i + 2 + c] = 1
+    pic[font > 0] = (255, 255, 255)
+    size = (int(round(pic.shape[1] * px)), int(round(pic.shape[0] * px)))
+    pic = cv2.resize(pic, size, interpolation=cv2.INTER_LINEAR if smooth else cv2.INTER_NEAREST)
+    out = bg.copy()
+    y, x = (out.shape[0] - pic.shape[0]) // 2, 20
+    out[y:y + pic.shape[0], x:x + pic.shape[1]] = pic
+    return out
+
+
+bad, unread = [], []
+for level in range(1, len(m.EXP_TABLE) + 1):
+    for px, smooth in ((1, False), (1.5, True), (2, False), (2.5, True), (3, False)):
+        bg = np.full((int(20 * px) + 10, int(40 * px) + 60, 3), rnd.choice((15, 40, 70)), np.uint8)
+        got = m.read_level(lv_tiles(level, px, smooth, bg))
+        if got is None:
+            unread.append((level, px))
+        elif got != level:
+            bad.append((level, px, got))
+check(f"every level 1-{len(m.EXP_TABLE)} drawn at 1-3x reads right, never as another level (wrong: {bad[:5]})",
+      not bad)
+check(f"...and almost all are read at all (not read: {len(unread)}, e.g. {unread[:5]})", len(unread) <= 10)
+look = {}
+check("no status bar: no level, and it says why",
+      m.read_level(np.full((60, 300, 3), 30, np.uint8), None, look) is None and look["why"])
+
 print("\nALL PASSED" if not failures else f"\n{failures} FAILED")
 sys.exit(1 if failures else 0)

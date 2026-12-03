@@ -15,14 +15,16 @@ is better than a wrong one.
 Sizes are 4K pixels (gh 20), like msgwatch.py's; at other sizes everything is scaled by gh / 20.
 """
 import difflib
+from collections import Counter
 import re
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+import glyphs
 import msgwatch as mw
-from pickwatch import read_line as tesseract_line
+from pickwatch import line_pictures, read_line as tesseract_line
 
 GH0 = 20.0
 TAB_GAP = 13                # px between "earned." and the tab's "("
@@ -56,12 +58,17 @@ def load_items(path):
     return items
 
 
-def match_name(raw, tab, items, cut):
+def match_name(raw, tab, items, cut, likely=None):
     """The item a name read by Tesseract is (raw: as read; cut: it ends in "...", so only its start
-    is shown), from the names on its tab, or None if none is clearly closest. Tesseract reads the
-    game's "g" as "q" now and then ("Turkey Eqg", as close to Turkey Leg as to Turkey Egg): if a
-    reading has a "q" and matches nothing clearly, it's tried with "g" for each "q", and taken only
-    if that's exactly a name on the list."""
+    is shown), from the names on its tab, or None if none is clearly closest. likely: {tab: names}
+    of the items that drop where you are, tried first (fewer names: a half-read one is clearer among
+    them). Tesseract reads the game's "g" as "q" now and then ("Turkey Eqg", as close to Turkey Leg as
+    to Turkey Egg): if a reading has a "q" and matches nothing clearly, it's tried with "g" for each
+    "q", and taken only if that's exactly a name on the list."""
+    if likely and likely.get(tab):
+        got = _match_name(raw, tab, likely, cut)
+        if got:
+            return got
     got = _match_name(raw, tab, items, cut)
     if got is None and "q" in raw.lower():
         got = _match_name(re.sub("[qQ]", "g", raw), tab, items, cut, exact=True)
@@ -103,6 +110,9 @@ class ItemReader:
         self.dots = data["dots"].astype(np.float32)
         self.chars = {c: t for c, t in mw.Font(assets).chars.items() if c.isdigit()}
         self.items = load_items(Path(assets) / "items.txt")
+        self.likely = {}                        # {tab: names}: the drops where you are (set_likely)
+        self.letters = None                     # glyphs.GlyphFont, to read lines letter by letter
+        self.last_cut = False                   # the last line read had its name cut short ("...")
         self.names = []                         # [name, tab, picture (4K)]: the names known by sight
         self._load(data, "n")
         self.learned_path = Path(learned) if learned else None
@@ -251,7 +261,61 @@ class ItemReader:
         self.learned += 1
         self._save()
 
+    def set_likely(self, names):
+        """The items that drop where you are (names, from the map's drop list): tried first."""
+        by_tab = {}
+        for name in names:
+            tab = next((t for t, ns in self.items.items() if name in ns), None)
+            if tab:
+                by_tab.setdefault(tab, []).append(name)
+        self.likely = by_tab
+
     def read(self, band, span, s, read_lines=None):
+        """What a white line with no amount says: ("item", name, count, tab), ("mesos", amount) or None.
+        First letter by letter in the game's font, when the UI's size keeps it exact (glyphs.py): then
+        the name is read as the game wrote it, and only has to be found on the list. Otherwise (or if
+        a letter isn't known yet) by the end of the line and the name's picture, or Tesseract: and a
+        line read that way teaches its letters for next time."""
+        line = glyphs.native(band, span, GH0 * s) if self.letters is not None else None
+        if line is not None:
+            got = self._by_letters(line)
+            if got:
+                return got
+        self.last_cut = False
+        got = self._read(band, span, s, read_lines)
+        if line is not None and got and got[0] == "item" and not self.last_cut:
+            self.letters.learn(line, f"{got[1]} x{got[2]} earned. ({got[3]})")
+        return got
+
+    def _by_letters(self, line):
+        """A line read letter by letter (glyphs.py): ("item", name, count, tab), ("mesos", amount) or
+        ("exp", amount); None if a letter isn't known or an item's name isn't clearly one on the list."""
+        text, unknown = self.letters.read(line)
+        if unknown:
+            return None
+        got = glyphs.parse_item(text)
+        if not got:
+            return glyphs.parse_amount(text)     # (an EXP or mesos line whose digits weren't read)
+        raw, qty, tab, cut = got
+        name = self._exact_name(raw, tab, cut)
+        return ("item", name, qty, tab) if name else None
+
+    def _exact_name(self, raw, tab, cut):
+        """The name on the list that a name read letter by letter is (spaces aside: they aren't read
+        reliably): the one it spells, or for a name cut short, the one it starts (the drops where you
+        are first, if several do). None if no name, or more than one, fits."""
+        key = re.sub(r"[^a-z0-9']", "", raw.lower())
+        if len(key) < 2:
+            return None
+        spell = lambda n: re.sub(r"[^a-z0-9']", "", n.lower())
+        for names in (self.likely.get(tab, []), self.items.get(tab, [])):
+            fits = sorted({n for n in names if (spell(n).startswith(key) and len(spell(n)) > len(key)
+                                                if cut else spell(n) == key)})
+            if len(fits) == 1:
+                return fits[0]
+        return None
+
+    def _read(self, band, span, s, read_lines=None):
         """What a white line with no amount the font knows says: ("item", name, count, tab), ("mesos",
         amount) (a mesos line the font couldn't read: Tesseract can), or None. band: the line's row
         (msgwatch's band: its middle half way down); span: where the line starts and ends in it (x).
@@ -262,16 +326,36 @@ class ItemReader:
         if end is None:
             got = tesseract_line(band, span, GH0 * s, read_lines) if read_lines is not None else None
             if got and got[0] == "item":
-                name = match_name(got[1], got[3], self.items, False) or match_name(got[1], got[3], self.items, True)
+                name = (match_name(got[1], got[3], self.items, False, self.likely)
+                        or match_name(got[1], got[3], self.items, True, self.likely))
                 return ("item", name, got[2] or 1, got[3]) if name else None
             return got
         tab, qty, name_right, cut = end
+        self.last_cut = cut
         name = self.known(F, name_right, tab, s)
         if name is None and read_lines is not None:
             pic = self._picture(F, self.name_left(F, name_right, s), name_right, s)
-            got = tesseract_line(band, span, GH0 * s, read_lines)
-            if got and got[0] == "item":
-                name = match_name(got[1], tab, self.items, cut)
-                if name:
-                    self.learn(name, tab, pic)
+            name = self._tesseract_name(band, span, name_right, tab, cut, s, read_lines)
+            if name:
+                self.learn(name, tab, pic)
         return ("item", name, qty, tab) if name else None
+
+    def _tesseract_name(self, band, span, name_right, tab, cut, s, read_lines):
+        """An item's name by Tesseract, for a line whose end ("x1 earned. (Etc)") was read by sight: only
+        the name is asked about, so a misread end ("fEtc)", "(Etec)", "flse}", all seen at a small UI)
+        can't lose it. Each of the pictures' readings is matched to the tab's names; the name most of
+        them give wins, if at least two do. Then, as before, the whole line."""
+        right = int(round(name_right + 0.2 * GH0 * s))
+        if right - span[0] >= 3 * GH0 * s:
+            texts = read_lines(line_pictures(band, (band.shape[0] / 2, span[0], right, None), GH0 * s))
+            # (anything of the line's end that got in the picture is cut off: " x1 earned. (Etc)")
+            bare = [re.sub(r"\s+[xX×]\s*\S{0,3}(\s+[eEcC][aA]\w*.*)?$", "", t.strip()) for t in texts]
+            names = Counter(n for n in (match_name(b, tab, self.items, cut, self.likely) for b in bare) if n)
+            if names:
+                name, n = names.most_common(1)[0]
+                if n >= 2 and n * 2 > sum(names.values()):
+                    return name
+        got = tesseract_line(band, span, GH0 * s, read_lines)
+        if got and got[0] == "item":
+            return match_name(got[1], tab, self.items, cut, self.likely)
+        return None
