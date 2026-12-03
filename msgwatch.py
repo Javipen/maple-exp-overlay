@@ -147,6 +147,7 @@ class Line:
     amount: int = None
     band: np.ndarray = None                        # its latest picture (Tesseract reads "text" lines from it)
     span: tuple = None                             # where it starts and ends in that picture (x)
+    pictures: list = field(default_factory=list)   # (band, span) from each look it was read at, first first
     done: bool = False
 
 
@@ -378,6 +379,8 @@ class MessageWatcher:
                 continue
             kind, amount, sure = rows[line.row].said
             line.band, line.span = bands[line.row], (rows[line.row].left, rows[line.row].right)
+            if kind == "text":                  # (an item line: the item reader tries each of its pictures)
+                line.pictures.append((line.band.copy(), line.span))
             line.tries.append((kind, amount, sure))
             if sure or len(line.tries) >= TRIES:
                 self._finish(line, out)

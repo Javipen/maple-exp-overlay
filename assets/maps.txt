@@ -27,18 +27,18 @@ B1 <Area 1>	0
 B1 <Area 2>	0
 B1 <Subway Depot>	0
 B2 <Area 1>	0
-B2 <Area 2>	0
+B2 <Area 2>	1
 B2 <Subway Depot>	0
 B3 <Area 1>	0
 B3 <Area 2>	0
 B3 <Area 3>	0
 B3 <Subway Depot>	0
-Backalley Semi-Basement	0
+Backalley Semi-Basement	1
 Beach Hunting Ground	0
 Before Takeoff <To Ellinia>	1
 Before Takeoff <To Orbis>	1
 Bowman Instructional School	1
-Bygone Days	0
+Bygone Days	1
 Cabin <To Ellinia>	1
 Cabin <To Orbis>	1
 Cabin of the Forsaken	0
@@ -109,7 +109,7 @@ Ellinia Department Store	1
 Ellinia Station	1
 Ellinia Weapon Store	1
 Entrance to Orbis Tower	0
-Florina Beach	0
+Florina Beach	1
 Forbidden Entrance	0
 Forest West of Henesys	0
 Forest of Dead Trees I	0
@@ -120,7 +120,7 @@ Forgotten Dungeon Tunnel	0
 Forgotten Entrance I	0
 Forgotten Entrance II	0
 Forgotten Entrance III	0
-Forgotten Hollow	0
+Forgotten Hollow	1
 Forgotten Hollow Instance 080003000	0
 Forgotten Hollow Instance 080003100	0
 Forgotten Hollow Instance 080003200	0
@@ -160,7 +160,7 @@ Henesys Hunting Ground I	0
 Henesys Hunting Ground II	0
 Henesys Hunting Ground III	0
 Henesys Market	1
-Henesys Park	0
+Henesys Park	1
 Henesys Plastic Surgery	1
 Henesys Skin-Care	1
 Henesys Town Hall	1
@@ -208,8 +208,8 @@ Lorang Lorang Lorang	0
 Lorang and Clang	0
 Magic Library	1
 Magician's Tree Dungeon	0
-Maple Hill	0
-Marr's Forest	0
+Maple Hill	1
+Marr's Forest	1
 Monkey Forest I	0
 Monkey Forest II	0
 Monkey Swamp I	0
@@ -255,7 +255,7 @@ Perion Department Store	1
 Perion Dungeon Entrance	0
 Perion Street Corner	0
 Perion Weapon Store	1
-Pet-Walking Road	0
+Pet-Walking Road	1
 Physical Fitness Test <Easy Level 1>	1
 Physical Fitness Test <Easy Level 2>	1
 Physical Fitness Test <Easy Level 3>	1
@@ -381,11 +381,11 @@ Thicket Around the Beach I	0
 Thicket Around the Beach II	0
 Thicket Around the Beach III	0
 Thief's Construction Site	0
-Thieves' Hideout	0
+Thieves' Hideout	1
 To Ellinia	1
 To Orbis	1
 Tomato Field	0
-Top of the Hill	0
+Top of the Hill	1
 Transfer Area	0
 Tree Dungeon, Forest Up North I	0
 Tree Dungeon, Forest Up North II	0
@@ -421,3 +421,33 @@ Wolf Territory III	0
 Wolf Territory IV	0
 Wolf Territory V	0
 Yellow Mushroom House	1
+Camp 1	0
+Camp 2	0
+Camp 3	0
+Excavation Site <Camp>	0
+Excavation Site I	0
+Excavation Site II	0
+Excavation Site III	0
+Free Market <12>	1
+Free Market <13>	1
+Free Market <14>	1
+Free Market <15>	1
+Free Market <16>	1
+Free Market <17>	1
+Free Market <18>	1
+Free Market <19>	1
+Free Market <20>	1
+Parched Land	0
+Pig Town	0
+Primrose Hill	0
+Remains <Cliff>	0
+Remains <Tomb> I	0
+Remains <Tomb> II	0
+Remains <Tomb> III	0
+Remains <Tomb> IV	0
+Shortcut	0
+The Murky Swamp I	0
+The Murky Swamp II	0
+Cave Fairy Store	1
+The Faded Threshold	1
+Rotten House	1

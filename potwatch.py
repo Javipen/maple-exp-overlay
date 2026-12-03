@@ -28,6 +28,11 @@ MATCH, MARGIN = 0.22, 0.03  # how far off a digit may be from its shape, and how
 REACH = 10                  # 4K px past a slot's right edge a long count may end (see read_count)
 END_INK = 0.1               # past the end of a number there's next to nothing (a clean count: under 0.04)
 LOOK = (12, 9)              # an icon's look (columns, rows), to tell items apart
+SAME_LOOK = 0.03            # two looks this alike (mean difference, 0..1) are the same icon
+KIN_LOOK = 0.15             # ...this alike, and the same colour of potion: the same one, drawn a little differently
+SLOT_LOOK = 0.25            # ...and the potion last seen in that slot, if it's still that colour
+CLEAN_WHITE = 0.25          # a clear look: at least this much of it is the slot's light background
+KEEP_LOOKS = 4              # extra looks kept for each potion
 
 
 def _orange(bgr):
@@ -105,7 +110,41 @@ def icon_look(bgr, box):
 
 def same_icon(a, b):
     """Do two icon looks show the same item?"""
-    return a is not None and b is not None and float(np.abs(a - b).mean()) < 0.03
+    return a is not None and b is not None and float(np.abs(a - b).mean()) < SAME_LOOK
+
+
+def clean_look(look):
+    """Is this a clear look at an icon? Its slot's light background shows around it. (Caught as the
+    popup fades in or out, a slot is tinted dark blue; caught as it slides in, it's cut off.)"""
+    return float((look.min(axis=2) > 0.8).mean()) >= CLEAN_WHITE
+
+
+def look_gap(item, look):
+    """How far a look is from an item's: the nearest of its looks (an item keeps a few: the slot
+    you've selected is drawn a little differently)."""
+    looks = [item["look"]] + list(item.get("looks") or [])
+    return min(float(np.abs(np.asarray(x, np.float32) - look).mean()) for x in looks)
+
+
+def tidy_items(items):
+    """The potions found so far, with the ones made from unclear looks left out, and those with the
+    same name made one (the first; it keeps the others' looks). Returns (items, whether any changed).
+    Up to 1.2.1 every slightly different look of a potion was taken for a new one."""
+    out, changed = [], False
+    for it in items:
+        look = np.asarray(it["look"], np.float32)
+        if not clean_look(look):
+            changed = True
+            continue
+        same = next((o for o in out if o["name"].strip().lower() == it["name"].strip().lower()), None)
+        if same is None:
+            out.append(it)
+            continue
+        changed = True
+        looks = same.setdefault("looks", [])
+        if len(looks) < KEEP_LOOKS:
+            looks.append(it["look"])
+    return out, changed
 
 
 def strokes(bgr, box, gh, reach=0):
@@ -180,11 +219,12 @@ SHOP_PRICES = {"Red Potion": 50, "Orange Potion": 150, "White Potion": 300, "Blu
 
 
 def guess_item(look):
-    """(name, price) the icon's colour suggests: red, orange, blue potions, a lemon or meat."""
+    """(name, price) the icon's colour suggests: red, orange, blue or white potions, a lemon or meat."""
     hsv = cv2.cvtColor((look * 255).astype(np.uint8), cv2.COLOR_BGR2HSV).reshape(-1, 3).astype(int)
     colour = hsv[(hsv[:, 1] > 80) & (hsv[:, 2] > 60)]
     if len(colour) < 5:
-        return "Item", 0
+        # Next to no colour: a bottle of white (a slot's count is only read where there's an item in it).
+        return "White Potion", SHOP_PRICES["White Potion"]
     hue, val = int(np.median(colour[:, 0])), int(np.median(colour[:, 2]))
     if 95 <= hue <= 130:
         name = "Blue Potion"

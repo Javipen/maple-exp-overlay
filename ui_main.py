@@ -4,6 +4,7 @@ MainView takes the numbers through show(...) and only touches what changed, so w
 it draws nothing. It knows nothing about screens, logs or the game: the App gives it callbacks."""
 import tkinter as tk
 from tkinter import font as tkfont
+from tkinter import ttk
 
 from PIL import Image, ImageDraw
 
@@ -813,7 +814,8 @@ class _Nothing:
 
 class SimpleView(tk.Frame):
     """The main window, kept simple: the numbers are on the tracker card over the game, so this is
-    just where things stand, Start / Pause and Reset, the repot bell, moving the card, and Settings."""
+    just where things stand, Start / Pause and Reset, the repot bell, moving the card, ending a session
+    and its results, and Settings."""
 
     def __init__(self, parent, theme, cb, bg=INK):
         super().__init__(parent, bg=bg)
@@ -851,14 +853,25 @@ class SimpleView(tk.Frame):
         self.move_btn = Button(more, theme, text="Move card", kind="secondary", width=half, height=38, radius=12,
                                size=12, command=cb["move"], tip="Move or resize the tracker card", bg=bg)
         self.move_btn.grid(row=0, column=1, padx=(g.px(6), 0))
+        self.end_btn = Button(more, theme, text="End session", kind="secondary", width=half, height=38, radius=12,
+                              size=12, command=cb["end"], tip="Shows and saves this session's results, then starts afresh", bg=bg)
+        self.end_btn.grid(row=1, column=0, sticky="w", pady=(g.px(6), 0))
+        self.sessions_btn = Button(more, theme, text="Past sessions", kind="secondary", width=half, height=38, radius=12,
+                                   size=12, command=cb["sessions"], tip="The results of the sessions you've ended", bg=bg)
+        self.sessions_btn.grid(row=1, column=1, padx=(g.px(6), 0), pady=(g.px(6), 0))
 
+        # The session so far: how long, kills, potions, items
+        self.session_line = tk.Label(self, text="", bg=bg, fg=TEXT_DIM, font=theme.font("semibold", 11), anchor="w")
+        self.session_line.grid(row=3, column=0, padx=g.px(SIDE + 2), pady=pad(10, 0), sticky="we")
         self.message = Message(self, theme, bg)
-        self.message.grid(row=3, column=0, padx=g.px(SIDE + 2), pady=pad(8, 14), sticky="we")
+        self.message.grid(row=4, column=0, padx=g.px(SIDE + 2), pady=pad(8, 14), sticky="we")
 
     def show(self, **m):
-        """state, state_text and message (anything else is shown on the tracker card instead)."""
+        """state, state_text, session and message (anything else is shown on the tracker card instead)."""
         if "state" in m:
             self.pill.set(m["state"], m.get("state_text", ""))
+        if "session" in m and self.session_line.cget("text") != m["session"]:
+            self.session_line.config(text=m["session"])
         if "message" in m:
             self.message.set(m["message"], self.t.px(INNER - 6))
 
@@ -945,3 +958,43 @@ class Slider(tk.Canvas):
 
     def _nudge(self, by):
         self.var.set(min(self.hi, max(self.lo, self._value() + by)))
+
+
+class ScrollArea(tk.Frame):
+    """A window's contents that scroll (mouse wheel, or the scrollbar) when they're taller than the
+    room it has: build them in .body, then fit(most) with the most height there is."""
+
+    def __init__(self, parent, bg=INK, step=40):
+        super().__init__(parent, bg=bg)
+        self.canvas = tk.Canvas(self, bg=bg, highlightthickness=0, bd=0, yscrollincrement=step)
+        self.bar = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview, style="Dark.Vertical.TScrollbar")
+        self.canvas.configure(yscrollcommand=self.bar.set)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.body = tk.Frame(self.canvas, bg=bg)
+        self.canvas.create_window(0, 0, window=self.body, anchor="nw")
+        self.most = None
+        self.body.bind("<Configure>", lambda e: self._fit())
+        # (on the window, so the wheel scrolls it wherever the mouse is over it)
+        self.winfo_toplevel().bind("<MouseWheel>", self._wheel, add="+")
+
+    def fit(self, most):
+        self.most = most
+        self._fit()
+
+    def _fit(self):
+        w, h = self.body.winfo_reqwidth(), self.body.winfo_reqheight()
+        shown = h if self.most is None else max(1, min(h, self.most))
+        self.canvas.configure(width=w, height=shown, scrollregion=(0, 0, w, h))
+        if h > shown:
+            if not self.bar.winfo_ismapped():
+                self.bar.pack(side="right", fill="y")
+        else:
+            self.bar.pack_forget()
+            self.canvas.yview_moveto(0)
+
+    def scrolls(self):
+        return self.body.winfo_reqheight() > int(self.canvas.cget("height"))
+
+    def _wheel(self, e):
+        if self.scrolls():
+            self.canvas.yview_scroll(-1 if e.delta > 0 else 1, "units")

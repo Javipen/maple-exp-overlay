@@ -23,6 +23,7 @@ both, and right-click for its layout, theme and size. Where it is, is kept relat
 window, so it follows the game.
 """
 import math
+import re
 import threading
 import time
 import tkinter as tk
@@ -39,15 +40,50 @@ MIN_WIDTH, MAX_WIDTH = 950, 2800
 HEIGHTS = {"minimal": 186, "session": 284, "full": 460}
 ROWS = {"minimal": 1, "session": 2, "full": 4}          # rows of numbers (extra height is shared between them)
 REPOT_ROW = 92              # units: the full layout's repot row (it can be turned off)
+# The full layout's lists (each can be turned off): every drop picked up since Start, and every potion
+# used or picked up, each as its picture with how many and what they're worth, as many to a line as
+# fit, as many lines as they need: the card grows with them.
+LIST_HEAD, LIST_LINE, LIST_PAD, CHIP_W, ICON_H = 50, 66, 10, 176, 46
 
 
-def _height(layout, repot=True):
-    """The card's height in units (shadow not included), with or without the full layout's repot row."""
-    return HEIGHTS.get(layout, HEIGHTS["full"]) - (0 if repot or layout != "full" else REPOT_ROW)
+CHIP_MIN, MAX_LINES = 112, 2           # (tiles get no narrower; more lines than this only past that)
+
+
+def _tiles(n, width):
+    """(tiles to a line, a tile's width, lines, scale) for n items: the biggest tiles that fit them in
+    MAX_LINES lines, down to CHIP_MIN wide (more lines past that); each line's tiles share its width."""
+    inner = min(MAX_WIDTH, max(MIN_WIDTH, width)) - 22 - 48
+    for w in range(CHIP_W, CHIP_MIN - 1, -4):
+        per = max(1, int(inner // w))
+        if math.ceil(max(1, n) / per) <= MAX_LINES:
+            break
+    lines = max(1, math.ceil(max(1, n) / per))
+    k = min(1.0, (inner / per) / CHIP_W)
+    return per, inner / per, lines, k
+
+
+def _per_line(width, n=0):
+    return _tiles(n, width)[0]
+
+
+def _list_h(items, width=W0):
+    """A list's height in units (its gap below included): its heading, then its lines."""
+    per, tw, lines, k = _tiles(len(items or []), width)
+    return LIST_HEAD + lines * LIST_LINE * k + LIST_PAD + 4
+
+
+def _height(layout, repot=True, loot=True, pots=True, c=None, width=W0):
+    """The card's height in units (shadow not included), with or without the full layout's repot row
+    and its lists of drops and potions (c: what it shows, for how long the lists are)."""
+    full, c = layout == "full", c or {}
+    return (HEIGHTS.get(layout, HEIGHTS["full"]) - (REPOT_ROW if full and not repot else 0)
+            + (_list_h(c.get("drop_list"), width) if full and loot else 0)
+            + (_list_h(c.get("pot_list"), width) if full and pots else 0))
 
 
 def _rows(layout, repot=True):
-    return ROWS.get(layout, 4) - (0 if repot or layout != "full" else 1)
+    """Rows of numbers, that extra height is shared between (the lists keep their size)."""
+    return ROWS.get(layout, 4) - (1 if layout == "full" and not repot else 0)
 MAX_TALL = 320              # units of extra height the bottom edge can add
 MARGIN = 12                 # units of room around the card for its shadow
 TOP_ROOM = 50               # ...and more above it, for the "+EXP" floating up from the slime
@@ -96,6 +132,7 @@ class Art:
         self.font_paths = {"bold": next((p for p in (fonts / "MaplestoryBold.ttf", _WIN_FONTS / "tahomabd.ttf",
                                                      fonts / "ManropeExtraBold.ttf") if p.exists()), None)}
         self.sprite_dir = assets / "hud"
+        self.icon_dir = assets / "icons"            # the items' pictures (tools/make_icons.py)
         self._fonts, self._sprites, self._sized = {}, {}, {}
 
     def font(self, px):
@@ -104,6 +141,33 @@ class Art:
             path = self.font_paths["bold"]
             self._fonts[px] = ImageFont.truetype(str(path), px) if path else ImageFont.load_default()
         return self._fonts[px]
+
+    def icon(self, item, height):
+        """An item's picture (by its name), `height` pixels tall, or None if there's none."""
+        key = "icon:" + re.sub(r"[^a-z0-9]", "", item.lower())
+        if key not in self._sprites:
+            path = self.icon_dir / f"{key[5:]}.png"
+            self._sprites[key] = Image.open(path).convert("RGBA") if path.exists() else None
+        img = self._sprites[key]
+        if img is None:
+            return None
+        size = (key, int(round(height)))
+        if size not in self._sized:
+            # (pixel art: doubled pixel for pixel, then smoothed to size, so it stays crisp)
+            big = img.resize((img.width * 4, img.height * 4), Image.NEAREST)
+            h = max(2, size[1])
+            self._sized[size] = big.resize((max(1, round(img.width * h / img.height)), h), Image.LANCZOS)
+        return self._sized[size]
+
+    def icon_fit(self, item, box):
+        """An item's picture fitted inside a box `box` pixels square, keeping its shape, or None."""
+        img = self.icon(item, 64)
+        if img is None:
+            return None
+        base = self._sprites["icon:" + re.sub(r"[^a-z0-9]", "", item.lower())]
+        s = box / max(base.width, base.height)
+        big = base.resize((base.width * 4, base.height * 4), Image.NEAREST)
+        return big.resize((max(1, round(base.width * s)), max(1, round(base.height * s))), Image.LANCZOS)
 
     def sprite(self, name, height, stretch=(1.0, 1.0)):
         """The picture, `height` pixels tall (None if it's missing); stretch (x, y) squashes or stretches it."""
@@ -208,14 +272,15 @@ def _tone(value):
     return GOOD if value.startswith("+") and value != "+0" else BAD if value.startswith("-") and value != "-" else VALUE
 
 
-def render_base(layout, theme, scale, c, art, width=W0, tall=0, repot=True):
+def render_base(layout, theme, scale, c, art, width=W0, tall=0, repot=True, loot=True, pots=True):
     """The card without its slime, as an RGBA picture (shadow included), and where things are on it
     (in its pixels) for compose(): layout and theme as in LAYOUTS / THEMES, scale = pixels per unit,
     width = its width in units, tall = extra height in units (shared out between its rows: the text
-    stays the same size), repot = the full layout's repot row on or off, c = what it shows (see App._update_hud)."""
+    stays the same size), repot = the full layout's repot row on or off, loot and pots = its lists of
+    drops and of potions on or off, c = what it shows (see App._update_hud)."""
     t = THEME.get(theme, THEME["brown"])
     tall = min(MAX_TALL, max(0, tall))
-    H0 = _height(layout, repot) + tall
+    H0 = _height(layout, repot, loot, pots, c, width) + tall
     extra = tall / _rows(layout, repot)
     W = min(MAX_WIDTH, max(MIN_WIDTH, width))
     cw = (W - 22) / 4                               # the columns everything lines up on
@@ -317,8 +382,12 @@ def render_base(layout, theme, scale, c, art, width=W0, tall=0, repot=True):
         nonlocal bell_at
         cv.box(x0 + 11, py, W - 22, ph, 13, [CREAM], rim=PANEL_RIM, rim_w=2)
         mid = py + ph / 2
-        for i, (icon, label, value, tone) in enumerate(cells):
-            cx = x0 + 11 + i * cw
+        col = 0
+        for i, (icon, label, value, tone, *more) in enumerate(cells):
+            # more: the lines of a short list under the label, and how many columns the cell takes
+            lines, span = (more + [None, 1])[:2]
+            cx, width = x0 + 11 + col * cw, span * cw
+            col += span
             if i:
                 cv.line(cx, py + 16, cx, py + ph - 16, DIVIDER, 2.5)
             tx = cx + 34
@@ -328,11 +397,19 @@ def render_base(layout, theme, scale, c, art, width=W0, tall=0, repot=True):
                 else:
                     cv.sprite(icon, cx + 26, mid + 2, 54)
                 tx = cx + 102
-            cv.text(tx, mid - 18, label, 23, LABEL, room=cx + cw - tx - 12)
+            if lines:                               # (a short list under the label: "36 Lupin's Banana", ...)
+                cv.text(tx, mid - 34, f"{label}  {value}", 23, LABEL, room=cx + width - tx - 12)
+                size, room = 27, cx + width - tx - 12
+                while size > 14 and max(cv.art.font(size * cv.k).getlength(plain(x)) / cv.k for x in lines[:2]) > room:
+                    size -= 1                       # (both the same size: the longer one fits)
+                for j, line in enumerate(lines[:2]):
+                    cv.text(tx, mid + 2 + 31 * j, line, size, VALUE, room=room)
+                continue
+            cv.text(tx, mid - 18, label, 23, LABEL, room=cx + width - tx - 12)
             waiting = value.startswith(("Calibrating", "Ring the bell", "Open your inventory"))
             color = LABEL if waiting else _tone(value) if tone else t["time_value"] if label.startswith("TO ") else VALUE
             cv.text(tx, mid + 18, value, (26 if waiting else 43) if not icons else (26 if waiting else 41), color,
-                    room=cx + cw - tx - 12)
+                    room=cx + width - tx - 12)
 
     # (As in the reference, only the net session and mesos spent are coloured: green up, red down; and the
     # repot profits, the same way.)
@@ -345,18 +422,83 @@ def render_base(layout, theme, scale, c, art, width=W0, tall=0, repot=True):
                               (None, nxt_label, c.get("time") or "--:--:--", False)])
         y += 94 + extra + 4
     if layout == "full":
-        panel(y, 88 + extra, [("coin_pair", "MESOS / HR", c.get("mesos_rate", "-"), False),
-                              ("coin", c.get("net_label", "NET SESSION"), c.get("mesos_net", "-"), True),
-                              ("coin_stack", "MESOS GAINED", c.get("mesos_gained", "-"), False),
-                              ("money_bag", "MESOS SPENT", c.get("mesos_spent", "-"), True)], icons=True)
+        if "net_profit" in c:           # (the pickup lines are read: mesos + loot - potions, in one number)
+            cells = [("coin_pair", "MESOS / HR", c.get("mesos_rate", "-"), False),
+                     ("coin_stack", "MESOS GAINED", c.get("mesos_gained", "-"), False),
+                     ("money_bag", "LOOT VALUE", c.get("loot_value", "-"), True),
+                     ("coin", "NET PROFIT", c["net_profit"], True)]
+        else:
+            cells = [("coin_pair", "MESOS / HR", c.get("mesos_rate", "-"), False),
+                     ("coin", c.get("net_label", "NET SESSION"), c.get("mesos_net", "-"), True),
+                     ("coin_stack", "MESOS GAINED", c.get("mesos_gained", "-"), False),
+                     ("money_bag", c.get("spent_label", "MESOS SPENT"), c.get("mesos_spent", "-"), True)]
+        panel(y, 88 + extra, cells, icons=True)
         y += 88 + extra + 4
+    def fit(text, size, room):
+        """text, cut short with "..." to fit room units at this size."""
+        font = cv.art.font(size * cv.k)
+        if font.getlength(text) <= room * cv.k:
+            return text
+        while text and font.getlength(text + "...") > room * cv.k:
+            text = text[:-1]
+        return text.rstrip() + "..."
+
+    def listing(py, heads, items, empty):
+        """A list: its heading (label, value, coloured?, "l" or "r": from the left or the right), then
+        the items (name, count, value, note), each as its picture with how many and what they're worth
+        (note: a little green, like "+2" picked up), as many to a line as fit."""
+        ph = _list_h(items, W) - 4
+        cv.box(x0 + 11, py, W - 22, ph, 13, [CREAM], rim=PANEL_RIM, rim_w=2)
+        left, right = x0 + 11 + 28, x0 + W - 11 - 28
+        for label, value, tone, side in heads:
+            colour = _tone(value) if tone else VALUE
+            if side == "l":
+                left += cv.text(left, py + 28, label, 23, LABEL) + 12
+                left += cv.text(left, py + 28, value, 30, colour) + 44
+            else:
+                right -= cv.text(right, py + 28, value, 30, colour, anchor="rm") + 12
+                right -= cv.text(right, py + 28, label, 23, LABEL, anchor="rm") + 44
+        per, tw, lines, s = _tiles(len(items), W)
+        lh, ih = LIST_LINE * s, ICON_H * s                  # (everything in a tile scales with it)
+        for k, (name, count, value, note, *dim) in enumerate(items):
+            # (dim: a drop you don't sell: what it's worth is greyed, it isn't in Loot value)
+            line, col = divmod(k, per)
+            lx, ly = x0 + 11 + 24 + col * tw, py + LIST_HEAD + line * lh + lh / 2
+            cv.box(lx, ly - lh / 2 + 4 * s, tw - 10 * s, lh - 8 * s, 10 * s, [PANEL_RIM])
+            box = ih                                        # the icon's square: the picture fits inside it
+            icon = cv.art.icon_fit(name, box * cv.k)
+            bx = lx + 8 * s
+            if icon is not None:
+                cv.img.alpha_composite(icon, (cv.u(bx + (box - icon.width / cv.k) / 2),
+                                              cv.u(ly - icon.height / cv.k / 2)))
+            else:                                   # (no picture of it: its initials)
+                cv.box(bx, ly - box / 2, box, box, box / 2, [DIVIDER])
+                initials = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", name)[:2]).upper() or "?"
+                cv.text(bx + box / 2, ly, initials, 21 * s, LABEL, anchor="mm")
+            tx = bx + box + 8 * s
+            room = tw - 10 * s - (tx - lx) - 6 * s
+            cw_ = cv.text(tx, ly - 12 * s, count, 27 * s, VALUE, room=room)
+            if note:
+                cv.text(tx + cw_ + 5 * s, ly - 12 * s, note, 19 * s, GOOD)
+            cv.text(tx, ly + 15 * s, value, 19 * s, LABEL if value == "-" or (dim and dim[0]) else _tone(value), room=room)
+        if not items:
+            cv.text(x0 + 11 + 28, py + LIST_HEAD + LIST_LINE / 2, empty, 23, LABEL)
+        return ph + 4
+
+    if layout == "full" and loot:
+        y += listing(y, [("DROPS", c.get("drops", "-"), False, "l")],
+                     c.get("drop_list") or [], "Nothing picked up yet")
+    if layout == "full" and pots:
+        y += listing(y, [("POTIONS USED", c.get("pots_used", "-"), False, "l"), ("PICKED UP", c.get("pots_picked", "-"), False, "l"),
+                         ("POT COST", c.get("pot_cost", "-"), True, "r")],
+                     c.get("pot_list") or [], "Hold LT now and then to count them")
     if layout == "full" and repot:
         panel(y, 88 + extra, [("bell", "LAST REPOT", c.get("repot_at", "-"), False),
                               ("coin", "SINCE REPOT", c.get("repot_since", "-"), True),
                               ("coin_stack", "LAST TRIP", c.get("repot_trip", "-"), True),
                               ("money_bag", "POT COST", c.get("repot_pots", "-"), True)], icons=True)
 
-    size = card_size(layout, scale, W, tall, repot)
+    size = card_size(layout, scale, W, tall, repot, loot, pots, c)
     img = cv.img.resize(size, Image.LANCZOS)
     info = {"ppu": scale, "slime": ((slime_x - 6) * scale, (gy + gh + 9) * scale),
             "card": (x0 * scale, y0 * scale, (x0 + W) * scale, (y0 + H0) * scale),
@@ -470,18 +612,18 @@ def _edit_frame(img, info):
     img.alpha_composite(layer)
 
 
-def render(layout, theme, scale, c, art, opacity=1.0, width=W0, tall=0, repot=True):
+def render(layout, theme, scale, c, art, opacity=1.0, width=W0, tall=0, repot=True, loot=True, pots=True):
     """The card as a still picture: the slime at rest (for previews and tests)."""
-    base, info = render_base(layout, theme, scale, c, art, width, tall, repot)
+    base, info = render_base(layout, theme, scale, c, art, width, tall, repot, loot, pots)
     return compose(base, info, art, {"slime": c.get("slime", "happy"), "opacity": opacity})
 
 
-def card_size(layout, scale, width=W0, tall=0, repot=True):
+def card_size(layout, scale, width=W0, tall=0, repot=True, loot=True, pots=True, c=None):
     """The card's window size in pixels (shadow included)."""
     width = min(MAX_WIDTH, max(MIN_WIDTH, width))
     tall = min(MAX_TALL, max(0, tall))
     return (int(round((width + 2 * MARGIN) * scale)),
-            int(round((_height(layout, repot) + tall + 2 * MARGIN + TOP_ROOM) * scale)))
+            int(round((_height(layout, repot, loot, pots, c, width) + tall + 2 * MARGIN + TOP_ROOM) * scale)))
 
 
 # --------------------------------------------------------------------------- the slime's moves
@@ -685,6 +827,32 @@ class HudCard:
         self.redraw()
 
     @property
+    def loot(self):
+        """The full layout's list of drops: on or off."""
+        return self.cfg.get("hud_loot", True)
+
+    def set_loot(self, on):
+        self.cfg["hud_loot"] = bool(on)
+        self.save()
+        self.redraw()
+
+    @property
+    def pots(self):
+        """The full layout's list of potions: on or off."""
+        return self.cfg.get("hud_pots", True)
+
+    def set_pots(self, on):
+        self.cfg["hud_pots"] = bool(on)
+        self.save()
+        self.redraw()
+
+    def _lines(self):
+        """How many lines the lists take, and their tiles' size (a change redraws the card at once: its size
+        changes)."""
+        c = self.content or {}
+        return tuple(_tiles(len(c.get(k) or []), self.width)[2:] for k in ("drop_list", "pot_list"))
+
+    @property
     def offset(self):
         """Where the card's top-left is, from the game area's top-left (pixels at a 1080-tall game)."""
         off = self.cfg.get("hud_offset")
@@ -756,7 +924,8 @@ class HudCard:
     def place(self, game):
         """Where the card goes over this game area: (x, y, w, h) on screen."""
         gx, gy, gw, gh = game
-        w, h = card_size(self.layout, self.scale * gh / 1080, self.width, self.tall, self.repot)
+        w, h = card_size(self.layout, self.scale * gh / 1080, self.width, self.tall, self.repot, self.loot, self.pots,
+                         self.content)
         off = self.offset
         if off is None:             # at first: the bottom left, above the game's chat (and its messages)
             x, y = gx + round(8 * gh / 1080), gy + gh - round(0.17 * gh) - h
@@ -781,17 +950,19 @@ class HudCard:
 
     def _paint(self, now):
         ppu = self._ppu()
-        key = (self.layout, self.theme, round(ppu, 4), self.width, self.tall, self.repot, repr(self.content))
+        key = (self.layout, self.theme, round(ppu, 4), self.width, self.tall, self.repot, self.loot, self.pots,
+               self._lines(), repr(self.content))
         if self._fresh:                                         # (drawn in the background: take it)
             self._base, self._fresh = self._fresh, None
-        if not self._base or self._base[0][:6] != key[:6]:
+        if not self._base or self._base[0][:9] != key[:9]:
             # A new size, layout or theme (or being resized): draw it now, so it never shows stretched.
             self._base = (key,) + render_base(self.layout, self.theme, ppu, self.content, self.art, self.width, self.tall,
-                                              self.repot)
+                                              self.repot, self.loot, self.pots)
         elif self._base[0] != key and not self._drawing:
             # Only the numbers changed: draw them in the background, the slime carries on meanwhile.
             self._drawing = True
-            args = (self.layout, self.theme, ppu, dict(self.content), self.art, self.width, self.tall, self.repot)
+            args = (self.layout, self.theme, ppu, dict(self.content), self.art, self.width, self.tall, self.repot, self.loot,
+                    self.pots)
 
             def work():
                 try:
@@ -862,9 +1033,12 @@ class HudCard:
             return
         m = tk.Menu(self.window.win, tearoff=0)
         lay, th, rp = tk.StringVar(m, self.layout), tk.StringVar(m, self.theme), tk.BooleanVar(m, self.repot)
-        m._vars = (lay, th, rp)                                  # (kept alive while the menu is)
+        lt, pt = tk.BooleanVar(m, self.loot), tk.BooleanVar(m, self.pots)
+        m._vars = (lay, th, rp, lt, pt)                          # (kept alive while the menu is)
         for key, name in LAYOUTS.items():
             m.add_radiobutton(label=name, value=key, variable=lay, command=lambda k=key: self.set_style(layout=k))
+        m.add_checkbutton(label="Show the drops (Full)", variable=lt, command=lambda: self.set_loot(lt.get()))
+        m.add_checkbutton(label="Show the potions (Full)", variable=pt, command=lambda: self.set_pots(pt.get()))
         m.add_checkbutton(label="Show the repot row (Full)", variable=rp, command=lambda: self.set_repot(rp.get()))
         if self.on_clear_repot:
             m.add_command(label="Clear repot history...", command=self.on_clear_repot)

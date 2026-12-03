@@ -1,5 +1,101 @@
 # Changelog
 
+## 1.3.0 (in testing)
+
+- **Potions put in storage aren't potions used.** Any drop in a potion's count was counted as used,
+  wherever it happened, so potions put in storage (or sold, or traded) were too: one 8-hour session
+  showed 7,461 potions used and a 1.15M pot cost for about 1,850 used. In a town, a drop isn't
+  counted now, and nor is the first count after a town or a storage or trade window: potions put
+  away after the popup was last looked at aren't counted when it's next looked at in the field.
+- **Forgotten Hollow is a town**, with Cave Fairy Store, The Faded Threshold and the other maps
+  meowdb.com calls towns that the list had as hunting maps. Forgotten Hollow has a storage: potions
+  put in there were counted as used.
+- **Thanksgiving drops are counted.** Pumpkin Piece, Pie Flour, Milk Jug, Turkey Egg and the other
+  event items weren't on the item list (from meowdb.com), so their lines were left out: three of
+  every four item lines that couldn't be read. The list now has every item added since (108).
+- **"Turkey Eqg".** Tesseract reads the game's "g" as "q" now and then, and "Turkey Eqg" is as close
+  to Turkey Leg as to Turkey Egg, so it was left out. A reading with a "q" that matches nothing
+  clearly is tried with a "g" for it, and taken only when that's exactly a name on the list.
+- **Drops not read, on the session results.** Item lines that still can't be read (a name over
+  them, mostly) are counted: the DROPS box says how many ("12 not read").
+- **Save pictures for testing keeps the newest.** It stopped at 400 pictures of each kind, so after
+  a few days nothing new was kept. The oldest now goes to make room.
+
+- **Mesos/hr and EXP/hr over the whole session.** Mesos/hr was the mesos picked up since Start
+  divided by the EXP clock, which starts again on every new map (or a misread of the minimap's
+  name): after one, mesos/hr came out several times too high (836,784 where ~200k was right). EXP/hr,
+  This session and the 5 minutes of calibrating are now all on the session's clock too, since Start;
+  Last 5 min is still the last 5 minutes.
+- **Drops lost with a bad picture of a name.** A picture of an item's name learned from a bad crop (1
+  pixel wide; one player's Sapphire Earrings) made the reading of every line of that tab fail, and
+  with it every other line read in the same look: mesos and drops alike. Such pictures are left out
+  now, never learned, and a line whose reading goes wrong is left out on its own.
+- **Drops read from any of their looks.** An item line is looked at a few times as it comes in; it
+  was read only from the last look, when the stack may have moved it up and faded it. Each look's
+  picture is tried now, the newest and brightest first, before Tesseract is asked. With Save
+  pictures for testing on, an item line that still can't be read is kept (an "unread" picture), to
+  find what's still missed.
+
+- **Session results.** Press **End session** (Shift+4) when you're done training. A window then shows
+  what the session came to, from Start to there, map changes and pauses included:
+  - the time spent training, and how long it was paused
+  - EXP gained, EXP/hr, level-ups and deaths
+  - mesos picked up and mesos/hr, Pot cost, Profit and Loot value
+  - each potion used, and each item picked up with what an NPC shop pays for it
+
+  **Save image** saves it as a picture. **Past sessions** lists every session you've ended; click
+  one to see it again. They're kept in sessions.json in the data folder, on this PC only. Ending a
+  session starts everything again from nothing for the next Start.
+- **The session so far, in the main window:** how long, potions used and items picked up.
+- **Settings fits on the screen.** It used to grow with its lists of potions and loot until its
+  bottom (Hotkeys, Close) was below the screen. It now scrolls when it's taller than the screen, and
+  Close stays at the bottom.
+- **Each potion is counted once.** A look at the left-trigger popup caught as it fades in or out
+  (tinted dark blue), or slides in (cut off), or at the slot you've selected (drawn a little
+  differently) was taken for a new potion: one player had 13 for 5 potions, and a potion's use
+  could be counted against two of them. Potions are now known by their slot as well as their icon,
+  and a new one is only added once its icon has been seen clearly for 2 seconds. The list from
+  before is tidied when the overlay starts: the faded ones left out, same names made one.
+- **Pot cost can be cleared.** Reset starts it from 0, and Clear repot history clears it even when
+  the bell was never rung. It used to only grow until the bell was rung.
+- **Profit is mesos picked up less the potions used; the loot is shown apart.** Profit used to add
+  what the loot picked up would fetch at an NPC shop, so it was more than the mesos actually made
+  (on one session, +1,352 where the mesos and potions came to -92: 1,444 of loot not sold yet).
+- **Net profit, in one number.** With the pickup lines read, the card's mesos row is Mesos / hr,
+  Mesos gained, Loot value and **Net profit**: mesos picked up + what the loot fetches at an NPC -
+  the potions used. The session results end in the same number.
+- **Every drop and every potion on the card, by its picture** (Full layout), since Start: each item
+  as a tile with its icon, how many and what it's worth ("920 / +52.4K" for Rib), and each potion
+  with how many were used, how many picked up ("+12", in green) and what they cost. The tiles are as
+  big as fits every item in two lines, so many drops make them smaller rather than the card taller
+  (only past what the smallest tiles hold does a third line come); each icon fits its square
+  without stretching. Each list can be turned off in Settings or the card's right-click menu, like
+  the repot row. The session results list them with their pictures too.
+- **Item pictures and NPC prices** for the items around Camp 1 and Monkey Forest come with the
+  overlay (assets/icons and npc_prices.txt, from MeowDB: tools/make_icons.py, run by hand for the
+  items named, so MeowDB isn't crawled). An item without one shows its initials; one without a price
+  counts 0 until you list it for your map.
+- **Your training map and its drops.** Settings > Training map and drops: pick the map you train on
+  (or leave it on Auto, the minimap's), and list its drops. Each has a **Sell** switch: only the
+  drops you sell make up Loot value (the rest show what they're worth, greyed, on the card), at the
+  price listed or, set in Settings, what an NPC pays. An item picked up that isn't on the list yet
+  is offered with an Add button. Camp 1's come filled in: the 30 drops MeowDB's players confirm for
+  Skeleton Soldiers and Officer Skeletons (more votes that they drop than that they don't), from
+  Rib and Pelvic Bone (to sell) to The Nine Dragons and The Rising, at NPC prices.
+- **White Potions** in the left-trigger popup are known by name (a bottle with next to no colour),
+  at the shops' 300; those picked up make up for some used, like the other potions.
+- **Forgotten Hollow's drops come filled in**, for its 20 hunting maps (Primeval Forest, Forgotten
+  Entrance, Perilous Descent, Decayed Tunnel and the rest): every drop MeowDB's players confirm for
+  the monsters on each map, the Etc ones to sell at their NPC price, the rest listed, all with their
+  pictures (246 items' pictures come with the overlay now, and 68 items' NPC prices). Pick the map in
+  Settings, or leave it on Auto.
+- **27 more map names** the game has (Camp 1 to 3, Excavation Site, Remains, The Murky Swamp...,
+  from meowdb.com's list of maps), so they're spelled the game's way when read from the minimap.
+- **Pictures for testing:** when tracking pauses itself for want of EXP, the EXP bar as last seen is
+  kept, with the last readings and what came of them (to find why the slime sometimes falls asleep
+  above 1,000,000 EXP, which a replay of an hour of recorded play didn't show). The limit of 400
+  pictures is now for each kind: it used to fill up with pickup lines and keep nothing else.
+
 ## 1.2.1
 
 - **4-digit potion counts are read again.** A count like 2203 runs past its slot's right edge in the

@@ -21,9 +21,19 @@ Resized to fit beside the chat, using edit mode (Shift+5), at the start of a ses
   received EXP (+32)") and every pickup ("You have gained mesos (+15)", "Lupin's Banana x1 earned.
   (Etc)"):
   - mesos picked up are counted exactly, inventory open or not
-  - loot is counted and priced at what NPC shops pay (Settings > Loot); each item is named from the
+  - loot is counted and priced at what NPC shops pay (Settings > Training map and drops); each item is named from the
     game's own item list, which comes with the overlay
-  - **Profit** on the card: mesos picked up + loot, less the potions used
+  - **Net profit** on the card, in one number: mesos picked up + the loot's worth at NPC prices -
+    the potions used
+  - **every drop and every potion** on the card (Full layout), by its picture: how many of each
+    and what they're worth; each potion used and picked up, and what it cost
+  - **your training map and its drops** (Settings): pick the map and list its drops, each with a
+    **Sell** switch and its price; the ones you sell make up the loot's worth. Camp 1's 30 confirmed
+    drops come filled in, with Rib and Pelvic Bone to sell
+- **Session results:** press **End session** (Shift+4) when you're done. It shows the time spent
+  training, EXP and EXP/hr, mesos, Pot cost, Loot value, Net profit, each potion used and each item picked up,
+  and keeps them in **Past sessions**. **Save image** saves them as a picture. The main window shows
+  the session so far: its time, potions and items.
 - **Three layouts:** *Minimal*, *Session EXP*, and *Full*, which adds the mesos and repot rows.
 - **Four themes:** Brown, Orange, Blue and Steel.
 - **A slime that reacts to what you're doing:**
@@ -65,6 +75,7 @@ Resized to fit beside the chat, using edit mode (Shift+5), at the start of a ses
 | Shift+1 | Start / Pause                                  |
 | Shift+2 | Reset                                          |
 | Shift+3 | Ring the repot bell                            |
+| Shift+4 | End session: its results, saved               |
 | Shift+5 | Move / resize the card (press again to lock it) |
 
 Hotkeys only work while MapleStory or the overlay is in front. You can change them in Settings.

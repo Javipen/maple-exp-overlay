@@ -1,0 +1,1000 @@
+Camp 1	Rib	1
+Camp 1	Pelvic Bone	1
+Camp 1	Sapphire Ore	0
+Camp 1	Opal Ore	0
+Camp 1	Silver Ore	0
+Camp 1	Adamantium Ore	0
+Camp 1	White Potion	0
+Camp 1	Blue Potion	0
+Camp 1	Overall Armor DEX Scroll: Intermediate	0
+Camp 1	Pet Equip Jump Scroll: Intermediate	0
+Camp 1	Cape Accuracy Scroll: Greater	0
+Camp 1	The Nine Dragons	0
+Camp 1	The Rising	0
+Camp 1	Serpent's Tongue	0
+Camp 1	Skull Shield	0
+Camp 1	Bronze Crusader Helm	0
+Camp 1	Green Maro	0
+Camp 1	Red-Lined Kismet	0
+Camp 1	Umber Shouldermail	0
+Camp 1	Umber Shouldermail Pants	0
+Camp 1	Red Calaf	0
+Camp 1	Blue Piette Pants	0
+Camp 1	White Piette	0
+Camp 1	White Napoleon	0
+Camp 1	Blue Moon	0
+Camp 1	Blue Moon Pants	0
+Camp 1	Dark Shouldermail	0
+Camp 1	Dark Shouldermail Pants	0
+Camp 1	Gold Dragon	0
+Camp 1	Blue Sonata	0
+Primeval Forest I	Orihalcon Ore	1
+Primeval Forest I	Emerald Ore	1
+Primeval Forest I	Silver Ore	1
+Primeval Forest I	Echopus Leg	1
+Primeval Forest I	Aqumander Tail	1
+Primeval Forest I	Aquamarine Ore	1
+Primeval Forest I	Mithril Ore	1
+Primeval Forest I	Glowing Mushroom Spore	1
+Primeval Forest I	Fragment of Magic	1
+Primeval Forest I	Blue Potion	0
+Primeval Forest I	Bottomwear HP Scroll: Intermediate	0
+Primeval Forest I	Cape DEX Scroll: Greater	0
+Primeval Forest I	Earring DEX Scroll: Greater	0
+Primeval Forest I	Earring DEX Scroll: Intermediate	0
+Primeval Forest I	Orange Potion	0
+Primeval Forest I	Two-handed Sword Attack Scroll: Greater	0
+Primeval Forest I	White Potion	0
+Primeval Forest I	Aqua Brace	0
+Primeval Forest I	Black Blue-Lined Shoes	0
+Primeval Forest I	Blue Avenger	0
+Primeval Forest I	Blue Burgler	0
+Primeval Forest I	Blue Calaf	0
+Primeval Forest I	Blue Calas	0
+Primeval Forest I	Blue Counter	0
+Primeval Forest I	Blue Duke	0
+Primeval Forest I	Blue Engrit	0
+Primeval Forest I	Blue Matty	0
+Primeval Forest I	Blue Moon	0
+Primeval Forest I	Blue Moon Pants	0
+Primeval Forest I	Blue Moon Shoes	0
+Primeval Forest I	Blue Pierre Shoes	0
+Primeval Forest I	Blue Piette Pants	0
+Primeval Forest I	Blue Pilfer	0
+Primeval Forest I	Blue Sky	0
+Primeval Forest I	Blue Steal Pants	0
+Primeval Forest I	Blue Wizard Robe	0
+Primeval Forest I	Brown Piettra	0
+Primeval Forest I	Brown Piettra Skirt	0
+Primeval Forest I	Crescent Polearm	0
+Primeval Forest I	Dark Matty	0
+Primeval Forest I	Dark Silver Stealer Pants	0
+Primeval Forest I	Green Paint Brush	0
+Primeval Forest I	Halfmoon Zamadar	0
+Primeval Forest I	Olympus	0
+Primeval Forest I	Pansy Earrings	0
+Primeval Forest I	Red Hunter's Armor	0
+Primeval Forest I	Red-Lined Kismet	0
+Primeval Forest I	Sapphire Fitted Mail	0
+Primeval Forest I	Steel Avarice	0
+Primeval Forest I	War Hammer	0
+Primeval Forest II	Orihalcon Ore	1
+Primeval Forest II	Topaz Ore	1
+Primeval Forest II	Gold Ore	1
+Primeval Forest II	Echopus Leg	1
+Primeval Forest II	Aqumander Tail	1
+Primeval Forest II	Golden Stirge Wing	1
+Primeval Forest II	Aquamarine Ore	1
+Primeval Forest II	Mithril Ore	1
+Primeval Forest II	Animal Fur Bundle	1
+Primeval Forest II	Fragment of Magic	1
+Primeval Forest II	Blue Potion	0
+Primeval Forest II	Bottomwear HP Scroll: Intermediate	0
+Primeval Forest II	Cape DEX Scroll: Greater	0
+Primeval Forest II	Cape LUK Scroll: Intermediate	0
+Primeval Forest II	Earring DEX Scroll: Greater	0
+Primeval Forest II	White Potion	0
+Primeval Forest II	Black Blue-Lined Shoes	0
+Primeval Forest II	Black Yellow-Lined Shoes	0
+Primeval Forest II	Blue Avenger	0
+Primeval Forest II	Blue Burgler	0
+Primeval Forest II	Blue Calaf	0
+Primeval Forest II	Blue Calas	0
+Primeval Forest II	Blue Counter	0
+Primeval Forest II	Blue Duke	0
+Primeval Forest II	Blue Matty	0
+Primeval Forest II	Blue Moon	0
+Primeval Forest II	Blue Moon Pants	0
+Primeval Forest II	Blue Pierre Shoes	0
+Primeval Forest II	Blue Piette Pants	0
+Primeval Forest II	Blue Pilfer	0
+Primeval Forest II	Brown Piettra	0
+Primeval Forest II	Brown Piettra Skirt	0
+Primeval Forest II	Cat's Eye	0
+Primeval Forest II	Golden Mole	0
+Primeval Forest II	Green Paint Brush	0
+Primeval Forest II	Olympus	0
+Primeval Forest II	Pansy Earrings	0
+Primeval Forest II	Red-Lined Kismet	0
+Primeval Forest II	Sapphire Fitted Mail	0
+Primeval Forest II	Steel Avarice	0
+Primeval Forest II	Traus	0
+Primeval Forest II	Yellow Engrit	0
+Primeval Forest III	Amethyst Ore	1
+Primeval Forest III	Adamantium Ore	1
+Primeval Forest III	Aqumander Tail	1
+Primeval Forest III	Aquamarine Ore	1
+Primeval Forest III	Mithril Ore	1
+Primeval Forest III	Raffle Petal	1
+Primeval Forest III	Blue Potion	0
+Primeval Forest III	Claw Attack Scroll: Greater	0
+Primeval Forest III	Earring DEX Scroll: Greater	0
+Primeval Forest III	Gloves Magic Attack Scroll: Intermediate	0
+Primeval Forest III	White Potion	0
+Primeval Forest III	Bamboo Sword	0
+Primeval Forest III	Black Blue-Lined Shoes	0
+Primeval Forest III	Blood Avarice	0
+Primeval Forest III	Blood Chaos Robe	0
+Primeval Forest III	Blue Avenger	0
+Primeval Forest III	Blue Burgler	0
+Primeval Forest III	Blue Dragon	0
+Primeval Forest III	Blue Duke	0
+Primeval Forest III	Blue Moon	0
+Primeval Forest III	Blue Moon Pants	0
+Primeval Forest III	Blue Pilfer	0
+Primeval Forest III	Brown Piettra	0
+Primeval Forest III	Brown Piettra Skirt	0
+Primeval Forest III	Red Duke	0
+Primeval Forest III	Red Hunter's Armor	0
+Primeval Forest III	Red Matty	0
+Primeval Forest III	Red Pierre Shoes	0
+Primeval Forest III	Red Pole-Feather Hat	0
+Primeval Forest III	Red Steal	0
+Primeval Forest III	Sapphire Fitted Mail	0
+Primeval Forest III	Steel Avarice	0
+Primeval Forest III	Vaulter 2000	0
+Primeval Forest III	Yellow Umbrella	0
+Forgotten Entrance I	Amethyst Ore	1
+Forgotten Entrance I	Topaz Ore	1
+Forgotten Entrance I	Adamantium Ore	1
+Forgotten Entrance I	Gold Ore	1
+Forgotten Entrance I	Aqumander Tail	1
+Forgotten Entrance I	Golden Stirge Wing	1
+Forgotten Entrance I	Aquamarine Ore	1
+Forgotten Entrance I	Mithril Ore	1
+Forgotten Entrance I	Raffle Petal	1
+Forgotten Entrance I	Animal Fur Bundle	1
+Forgotten Entrance I	Blue Potion	0
+Forgotten Entrance I	Cape LUK Scroll: Intermediate	0
+Forgotten Entrance I	Claw Attack Scroll: Greater	0
+Forgotten Entrance I	Earring DEX Scroll: Greater	0
+Forgotten Entrance I	Gloves Magic Attack Scroll: Intermediate	0
+Forgotten Entrance I	White Potion	0
+Forgotten Entrance I	Bamboo Sword	0
+Forgotten Entrance I	Black Blue-Lined Shoes	0
+Forgotten Entrance I	Black Yellow-Lined Shoes	0
+Forgotten Entrance I	Blood Avarice	0
+Forgotten Entrance I	Blood Chaos Robe	0
+Forgotten Entrance I	Blue Avenger	0
+Forgotten Entrance I	Blue Burgler	0
+Forgotten Entrance I	Blue Dragon	0
+Forgotten Entrance I	Blue Duke	0
+Forgotten Entrance I	Blue Moon	0
+Forgotten Entrance I	Blue Moon Pants	0
+Forgotten Entrance I	Blue Pilfer	0
+Forgotten Entrance I	Brown Piettra	0
+Forgotten Entrance I	Brown Piettra Skirt	0
+Forgotten Entrance I	Cat's Eye	0
+Forgotten Entrance I	Golden Mole	0
+Forgotten Entrance I	Red Duke	0
+Forgotten Entrance I	Red Hunter's Armor	0
+Forgotten Entrance I	Red Matty	0
+Forgotten Entrance I	Red Pierre Shoes	0
+Forgotten Entrance I	Red Pole-Feather Hat	0
+Forgotten Entrance I	Red Steal	0
+Forgotten Entrance I	Sapphire Fitted Mail	0
+Forgotten Entrance I	Steel Avarice	0
+Forgotten Entrance I	Traus	0
+Forgotten Entrance I	Vaulter 2000	0
+Forgotten Entrance I	Yellow Engrit	0
+Forgotten Entrance I	Yellow Umbrella	0
+Forgotten Entrance II	Amethyst Ore	1
+Forgotten Entrance II	Opal Ore	1
+Forgotten Entrance II	Lupin Doll	1
+Forgotten Entrance II	Emerald Ore	1
+Forgotten Entrance II	Silver Ore	1
+Forgotten Entrance II	Adamantium Ore	1
+Forgotten Entrance II	Raffle Petal	1
+Forgotten Entrance II	Glowing Mushroom Spore	1
+Forgotten Entrance II	Lupin's Banana	1
+Forgotten Entrance II	Animal Fur Bundle	1
+Forgotten Entrance II	Leather	1
+Forgotten Entrance II	Stiff Feather	1
+Forgotten Entrance II	Arrows for Bows	0
+Forgotten Entrance II	Arrows for Crossbows	0
+Forgotten Entrance II	Blue Potion	0
+Forgotten Entrance II	Cape Magic Def. Scroll: Greater	0
+Forgotten Entrance II	Cape Magic Def. Scroll: Intermediate	0
+Forgotten Entrance II	Claw Attack Scroll: Greater	0
+Forgotten Entrance II	Earring DEX Scroll: Intermediate	0
+Forgotten Entrance II	Gloves Magic Attack Scroll: Intermediate	0
+Forgotten Entrance II	Kumbi Throwing Stars	0
+Forgotten Entrance II	Orange Potion	0
+Forgotten Entrance II	Staff Magic Attack Scroll: Greater	0
+Forgotten Entrance II	Two-handed Sword Attack Scroll: Greater	0
+Forgotten Entrance II	White Potion	0
+Forgotten Entrance II	Aluminum Baseball Bat	0
+Forgotten Entrance II	Aqua Brace	0
+Forgotten Entrance II	Bamboo Sword	0
+Forgotten Entrance II	Bazlud	0
+Forgotten Entrance II	Blood Avarice	0
+Forgotten Entrance II	Blood Chaos Robe	0
+Forgotten Entrance II	Blue Dragon	0
+Forgotten Entrance II	Blue Duke	0
+Forgotten Entrance II	Blue Engrit	0
+Forgotten Entrance II	Blue Moon Shoes	0
+Forgotten Entrance II	Blue Sky	0
+Forgotten Entrance II	Blue Steal Pants	0
+Forgotten Entrance II	Blue Wizard Robe	0
+Forgotten Entrance II	Bronze Chain Boots	0
+Forgotten Entrance II	Brown Legolia	0
+Forgotten Entrance II	Brown Legolia Pants	0
+Forgotten Entrance II	Brown Legolier	0
+Forgotten Entrance II	Brown Legolier Pants	0
+Forgotten Entrance II	Crescent Polearm	0
+Forgotten Entrance II	Dark Hunter's Pants	0
+Forgotten Entrance II	Dark Matty	0
+Forgotten Entrance II	Dark Silver Stealer Pants	0
+Forgotten Entrance II	Golden Pride	0
+Forgotten Entrance II	Green Distinction	0
+Forgotten Entrance II	Halfmoon Zamadar	0
+Forgotten Entrance II	Red Duke	0
+Forgotten Entrance II	Red Hunter's Armor	0
+Forgotten Entrance II	Red Hunter's Pants	0
+Forgotten Entrance II	Red Matty	0
+Forgotten Entrance II	Red Pierre Shoes	0
+Forgotten Entrance II	Red Pole-Feather Hat	0
+Forgotten Entrance II	Red Steal	0
+Forgotten Entrance II	Titan	0
+Forgotten Entrance II	Vaulter 2000	0
+Forgotten Entrance II	War Hammer	0
+Forgotten Entrance II	Yellow Umbrella	0
+Forgotten Entrance II	Zeco	0
+Forgotten Entrance III	Amethyst Ore	1
+Forgotten Entrance III	Orihalcon Ore	1
+Forgotten Entrance III	Emerald Ore	1
+Forgotten Entrance III	Silver Ore	1
+Forgotten Entrance III	Topaz Ore	1
+Forgotten Entrance III	Adamantium Ore	1
+Forgotten Entrance III	Raffle Petal	1
+Forgotten Entrance III	Glowing Mushroom Spore	1
+Forgotten Entrance III	Curse Eye Tail	1
+Forgotten Entrance III	Blackbull's Deed to the Land	1
+Forgotten Entrance III	Arrows for Bows	0
+Forgotten Entrance III	Arrows for Crossbows	0
+Forgotten Entrance III	Blue Potion	0
+Forgotten Entrance III	Bow Attack Scroll: Greater	0
+Forgotten Entrance III	Claw Attack Scroll: Greater	0
+Forgotten Entrance III	Earring DEX Scroll: Intermediate	0
+Forgotten Entrance III	Gloves Magic Attack Scroll: Intermediate	0
+Forgotten Entrance III	Orange Potion	0
+Forgotten Entrance III	Sniper Potion	0
+Forgotten Entrance III	Topwear MP Scroll: Greater	0
+Forgotten Entrance III	Two-handed Sword Attack Scroll: Greater	0
+Forgotten Entrance III	White Potion	0
+Forgotten Entrance III	Aqua Brace	0
+Forgotten Entrance III	Axe Pole Arm	0
+Forgotten Entrance III	Bamboo Sword	0
+Forgotten Entrance III	Battle Shield	0
+Forgotten Entrance III	Black Knucklevest	0
+Forgotten Entrance III	Blood Avarice	0
+Forgotten Entrance III	Blood Chaos Robe	0
+Forgotten Entrance III	Blue Axe	0
+Forgotten Entrance III	Blue Dragon	0
+Forgotten Entrance III	Blue Duke	0
+Forgotten Entrance III	Blue Engrit	0
+Forgotten Entrance III	Blue Guiltian	0
+Forgotten Entrance III	Blue Moon Shoes	0
+Forgotten Entrance III	Blue Sky	0
+Forgotten Entrance III	Blue Steal Pants	0
+Forgotten Entrance III	Blue Wizard Robe	0
+Forgotten Entrance III	Bronze Pride	0
+Forgotten Entrance III	Brown Hawkeye	0
+Forgotten Entrance III	Brown Jester	0
+Forgotten Entrance III	Crescent Polearm	0
+Forgotten Entrance III	Dark Matty	0
+Forgotten Entrance III	Dark Silver Stealer Pants	0
+Forgotten Entrance III	Great Brown Helmet	0
+Forgotten Entrance III	Green Distinction	0
+Forgotten Entrance III	Green Hawkeye	0
+Forgotten Entrance III	Green Matty	0
+Forgotten Entrance III	Green Pilfer	0
+Forgotten Entrance III	Halfmoon Zamadar	0
+Forgotten Entrance III	Lollipop	0
+Forgotten Entrance III	Red Duke	0
+Forgotten Entrance III	Red Hunter's Armor	0
+Forgotten Entrance III	Red Knucklevest	0
+Forgotten Entrance III	Red Matty	0
+Forgotten Entrance III	Red Pierre Shoes	0
+Forgotten Entrance III	Red Pole-Feather Hat	0
+Forgotten Entrance III	Red Steal	0
+Forgotten Entrance III	Scimitar	0
+Forgotten Entrance III	Vaulter 2000	0
+Forgotten Entrance III	War Hammer	0
+Forgotten Entrance III	Yellow Umbrella	0
+The End of Fleeting Light	Opal Ore	1
+The End of Fleeting Light	Sapphire Ore	1
+The End of Fleeting Light	Emerald Ore	1
+The End of Fleeting Light	Silver Ore	1
+The End of Fleeting Light	Duskmander Tail	1
+The End of Fleeting Light	Rafflesia Petal	1
+The End of Fleeting Light	Aqumander Tail	1
+The End of Fleeting Light	Aquamarine Ore	1
+The End of Fleeting Light	Mithril Ore	1
+The End of Fleeting Light	Glowing Mushroom Spore	1
+The End of Fleeting Light	Bronze Ore	1
+The End of Fleeting Light	Blue Potion	0
+The End of Fleeting Light	Earring DEX Scroll: Greater	0
+The End of Fleeting Light	Earring DEX Scroll: Intermediate	0
+The End of Fleeting Light	Earring LUK Scroll: Intermediate	0
+The End of Fleeting Light	Orange Potion	0
+The End of Fleeting Light	Overall Armor DEX Scroll: Intermediate	0
+The End of Fleeting Light	Overall Armor INT Scroll: Intermediate	0
+The End of Fleeting Light	Overall Armor STR Scroll: Intermediate	0
+The End of Fleeting Light	Two-handed Sword Attack Scroll: Greater	0
+The End of Fleeting Light	White Potion	0
+The End of Fleeting Light	Aqua Brace	0
+The End of Fleeting Light	Bamboo Spear	0
+The End of Fleeting Light	Black Blue-Lined Shoes	0
+The End of Fleeting Light	Blade of Harmony	0
+The End of Fleeting Light	Blue Avenger	0
+The End of Fleeting Light	Blue Burgler	0
+The End of Fleeting Light	Blue Duke	0
+The End of Fleeting Light	Blue Engrit	0
+The End of Fleeting Light	Blue Moon	0
+The End of Fleeting Light	Blue Moon Pants	0
+The End of Fleeting Light	Blue Moon Shoes	0
+The End of Fleeting Light	Blue Pilfer	0
+The End of Fleeting Light	Blue Sky	0
+The End of Fleeting Light	Blue Steal Pants	0
+The End of Fleeting Light	Blue Wizard Robe	0
+The End of Fleeting Light	Brown Piette Pants	0
+The End of Fleeting Light	Brown Piettra	0
+The End of Fleeting Light	Brown Piettra Skirt	0
+The End of Fleeting Light	Crescent Polearm	0
+The End of Fleeting Light	Dark Avenger	0
+The End of Fleeting Light	Dark Golden Circlet	0
+The End of Fleeting Light	Dark Guiltian	0
+The End of Fleeting Light	Dark Matty	0
+The End of Fleeting Light	Dark Silver Stealer Pants	0
+The End of Fleeting Light	Halfmoon Zamadar	0
+The End of Fleeting Light	Jeweled Katar	0
+The End of Fleeting Light	Orange Golden Circlet	0
+The End of Fleeting Light	Red Burgler	0
+The End of Fleeting Light	Red Distinction	0
+The End of Fleeting Light	Red Hunter's Armor	0
+The End of Fleeting Light	Red Jangoon Armor	0
+The End of Fleeting Light	Red Jangoon Skirt	0
+The End of Fleeting Light	Sabretooth	0
+The End of Fleeting Light	Sai	0
+The End of Fleeting Light	Sapphire Fitted Mail	0
+The End of Fleeting Light	Steel Avarice	0
+The End of Fleeting Light	Umber Shouldermail	0
+The End of Fleeting Light	Umber Shouldermail Pants	0
+The End of Fleeting Light	War Hammer	0
+Forgotten Dungeon Tunnel	Amethyst Ore	1
+Forgotten Dungeon Tunnel	Orihalcon Ore	1
+Forgotten Dungeon Tunnel	Emerald Ore	1
+Forgotten Dungeon Tunnel	Silver Ore	1
+Forgotten Dungeon Tunnel	Topaz Ore	1
+Forgotten Dungeon Tunnel	Adamantium Ore	1
+Forgotten Dungeon Tunnel	Raffle Petal	1
+Forgotten Dungeon Tunnel	Glowing Mushroom Spore	1
+Forgotten Dungeon Tunnel	Curse Eye Tail	1
+Forgotten Dungeon Tunnel	Blackbull's Deed to the Land	1
+Forgotten Dungeon Tunnel	Arrows for Bows	0
+Forgotten Dungeon Tunnel	Arrows for Crossbows	0
+Forgotten Dungeon Tunnel	Blue Potion	0
+Forgotten Dungeon Tunnel	Bow Attack Scroll: Greater	0
+Forgotten Dungeon Tunnel	Claw Attack Scroll: Greater	0
+Forgotten Dungeon Tunnel	Earring DEX Scroll: Intermediate	0
+Forgotten Dungeon Tunnel	Gloves Magic Attack Scroll: Intermediate	0
+Forgotten Dungeon Tunnel	Orange Potion	0
+Forgotten Dungeon Tunnel	Sniper Potion	0
+Forgotten Dungeon Tunnel	Topwear MP Scroll: Greater	0
+Forgotten Dungeon Tunnel	Two-handed Sword Attack Scroll: Greater	0
+Forgotten Dungeon Tunnel	White Potion	0
+Forgotten Dungeon Tunnel	Aqua Brace	0
+Forgotten Dungeon Tunnel	Axe Pole Arm	0
+Forgotten Dungeon Tunnel	Bamboo Sword	0
+Forgotten Dungeon Tunnel	Battle Shield	0
+Forgotten Dungeon Tunnel	Black Knucklevest	0
+Forgotten Dungeon Tunnel	Blood Avarice	0
+Forgotten Dungeon Tunnel	Blood Chaos Robe	0
+Forgotten Dungeon Tunnel	Blue Axe	0
+Forgotten Dungeon Tunnel	Blue Dragon	0
+Forgotten Dungeon Tunnel	Blue Duke	0
+Forgotten Dungeon Tunnel	Blue Engrit	0
+Forgotten Dungeon Tunnel	Blue Guiltian	0
+Forgotten Dungeon Tunnel	Blue Moon Shoes	0
+Forgotten Dungeon Tunnel	Blue Sky	0
+Forgotten Dungeon Tunnel	Blue Steal Pants	0
+Forgotten Dungeon Tunnel	Blue Wizard Robe	0
+Forgotten Dungeon Tunnel	Bronze Pride	0
+Forgotten Dungeon Tunnel	Brown Hawkeye	0
+Forgotten Dungeon Tunnel	Brown Jester	0
+Forgotten Dungeon Tunnel	Crescent Polearm	0
+Forgotten Dungeon Tunnel	Dark Matty	0
+Forgotten Dungeon Tunnel	Dark Silver Stealer Pants	0
+Forgotten Dungeon Tunnel	Great Brown Helmet	0
+Forgotten Dungeon Tunnel	Green Distinction	0
+Forgotten Dungeon Tunnel	Green Hawkeye	0
+Forgotten Dungeon Tunnel	Green Matty	0
+Forgotten Dungeon Tunnel	Green Pilfer	0
+Forgotten Dungeon Tunnel	Halfmoon Zamadar	0
+Forgotten Dungeon Tunnel	Lollipop	0
+Forgotten Dungeon Tunnel	Red Duke	0
+Forgotten Dungeon Tunnel	Red Hunter's Armor	0
+Forgotten Dungeon Tunnel	Red Knucklevest	0
+Forgotten Dungeon Tunnel	Red Matty	0
+Forgotten Dungeon Tunnel	Red Pierre Shoes	0
+Forgotten Dungeon Tunnel	Red Pole-Feather Hat	0
+Forgotten Dungeon Tunnel	Red Steal	0
+Forgotten Dungeon Tunnel	Scimitar	0
+Forgotten Dungeon Tunnel	Vaulter 2000	0
+Forgotten Dungeon Tunnel	War Hammer	0
+Forgotten Dungeon Tunnel	Yellow Umbrella	0
+The Faded Canopy	Amethyst Ore	1
+The Faded Canopy	Orihalcon Ore	1
+The Faded Canopy	Emerald Ore	1
+The Faded Canopy	Silver Ore	1
+The Faded Canopy	Adamantium Ore	1
+The Faded Canopy	Echopus Leg	1
+The Faded Canopy	Raffle Petal	1
+The Faded Canopy	Glowing Mushroom Spore	1
+The Faded Canopy	Fragment of Magic	1
+The Faded Canopy	Blue Potion	0
+The Faded Canopy	Bottomwear HP Scroll: Intermediate	0
+The Faded Canopy	Cape DEX Scroll: Greater	0
+The Faded Canopy	Claw Attack Scroll: Greater	0
+The Faded Canopy	Earring DEX Scroll: Intermediate	0
+The Faded Canopy	Gloves Magic Attack Scroll: Intermediate	0
+The Faded Canopy	Orange Potion	0
+The Faded Canopy	Two-handed Sword Attack Scroll: Greater	0
+The Faded Canopy	White Potion	0
+The Faded Canopy	Aqua Brace	0
+The Faded Canopy	Bamboo Sword	0
+The Faded Canopy	Blood Avarice	0
+The Faded Canopy	Blood Chaos Robe	0
+The Faded Canopy	Blue Calaf	0
+The Faded Canopy	Blue Calas	0
+The Faded Canopy	Blue Counter	0
+The Faded Canopy	Blue Dragon	0
+The Faded Canopy	Blue Duke	0
+The Faded Canopy	Blue Engrit	0
+The Faded Canopy	Blue Matty	0
+The Faded Canopy	Blue Moon Shoes	0
+The Faded Canopy	Blue Pierre Shoes	0
+The Faded Canopy	Blue Piette Pants	0
+The Faded Canopy	Blue Sky	0
+The Faded Canopy	Blue Steal Pants	0
+The Faded Canopy	Blue Wizard Robe	0
+The Faded Canopy	Crescent Polearm	0
+The Faded Canopy	Dark Matty	0
+The Faded Canopy	Dark Silver Stealer Pants	0
+The Faded Canopy	Green Paint Brush	0
+The Faded Canopy	Halfmoon Zamadar	0
+The Faded Canopy	Olympus	0
+The Faded Canopy	Pansy Earrings	0
+The Faded Canopy	Red Duke	0
+The Faded Canopy	Red Hunter's Armor	0
+The Faded Canopy	Red Matty	0
+The Faded Canopy	Red Pierre Shoes	0
+The Faded Canopy	Red Pole-Feather Hat	0
+The Faded Canopy	Red Steal	0
+The Faded Canopy	Red-Lined Kismet	0
+The Faded Canopy	Vaulter 2000	0
+The Faded Canopy	War Hammer	0
+The Faded Canopy	Yellow Umbrella	0
+Forbidden Entrance	Opal Ore	1
+Forbidden Entrance	Sapphire Ore	1
+Forbidden Entrance	Emerald Ore	1
+Forbidden Entrance	Silver Ore	1
+Forbidden Entrance	Topaz Ore	1
+Forbidden Entrance	Adamantium Ore	1
+Forbidden Entrance	Gold Ore	1
+Forbidden Entrance	Duskmander Tail	1
+Forbidden Entrance	Rafflesia Petal	1
+Forbidden Entrance	Golden Stirge Wing	1
+Forbidden Entrance	Mithril Ore	1
+Forbidden Entrance	Charm of the Undead	1
+Forbidden Entrance	Bronze Ore	1
+Forbidden Entrance	Animal Fur Bundle	1
+Forbidden Entrance	Fragment of Magic	1
+Forbidden Entrance	Arrows for Bows	0
+Forbidden Entrance	Arrows for Crossbows	0
+Forbidden Entrance	Blue Potion	0
+Forbidden Entrance	Cape LUK Scroll: Intermediate	0
+Forbidden Entrance	Claw Attack Scroll: Intermediate	0
+Forbidden Entrance	Dexterity Potion	0
+Forbidden Entrance	Earring LUK Scroll: Intermediate	0
+Forbidden Entrance	Orange Potion	0
+Forbidden Entrance	Overall Armor DEX Scroll: Intermediate	0
+Forbidden Entrance	Overall Armor INT Scroll: Intermediate	0
+Forbidden Entrance	Overall Armor STR Scroll: Intermediate	0
+Forbidden Entrance	Pet Equip Jump Scroll: Intermediate	0
+Forbidden Entrance	Spear Attack Scroll: Greater	0
+Forbidden Entrance	White Potion	0
+Forbidden Entrance	Bamboo Spear	0
+Forbidden Entrance	Black Yellow-Lined Shoes	0
+Forbidden Entrance	Blade of Harmony	0
+Forbidden Entrance	Blue Chaos Robe	0
+Forbidden Entrance	Blue Pole-Feather Hat	0
+Forbidden Entrance	Brown Burgler	0
+Forbidden Entrance	Brown Guise	0
+Forbidden Entrance	Brown Jester	0
+Forbidden Entrance	Brown Piette Pants	0
+Forbidden Entrance	Brown Piettra	0
+Forbidden Entrance	Brown Piettra Skirt	0
+Forbidden Entrance	Cat's Eye	0
+Forbidden Entrance	Dark Avenger	0
+Forbidden Entrance	Dark Golden Circlet	0
+Forbidden Entrance	Dark Guiltian	0
+Forbidden Entrance	Golden Mole	0
+Forbidden Entrance	Iron Dagger	0
+Forbidden Entrance	Jeweled Katar	0
+Forbidden Entrance	Nakamaki	0
+Forbidden Entrance	Orange Golden Circlet	0
+Forbidden Entrance	Pink Jester	0
+Forbidden Entrance	Red Burgler	0
+Forbidden Entrance	Red Distinction	0
+Forbidden Entrance	Red Hwarang Shirt	0
+Forbidden Entrance	Red Jangoon Armor	0
+Forbidden Entrance	Red Jangoon Skirt	0
+Forbidden Entrance	Sabretooth	0
+Forbidden Entrance	Sai	0
+Forbidden Entrance	Sky Sneak Pants	0
+Forbidden Entrance	Steel Fingerless Gloves	0
+Forbidden Entrance	Traus	0
+Forbidden Entrance	Umber Shouldermail	0
+Forbidden Entrance	Umber Shouldermail Pants	0
+Forbidden Entrance	Weighted Earrings	0
+Forbidden Entrance	White Chaos Robe	0
+Forbidden Entrance	Yellow Engrit	0
+Perilous Descent I	Orihalcon Ore	1
+Perilous Descent I	Emerald Ore	1
+Perilous Descent I	Adamantium Ore	1
+Perilous Descent I	Gold Ore	1
+Perilous Descent I	Echopus Leg	1
+Perilous Descent I	Garnet Ore	1
+Perilous Descent I	Mithril Ore	1
+Perilous Descent I	Jr. Boogie Horn	1
+Perilous Descent I	Charm of the Undead	1
+Perilous Descent I	Iron Ore	1
+Perilous Descent I	Fragment of Magic	1
+Perilous Descent I	Arrows for Bows	0
+Perilous Descent I	Arrows for Crossbows	0
+Perilous Descent I	Blue Potion	0
+Perilous Descent I	Bottomwear HP Scroll: Intermediate	0
+Perilous Descent I	Cape DEX Scroll: Greater	0
+Perilous Descent I	Claw Attack Scroll: Intermediate	0
+Perilous Descent I	Dexterity Potion	0
+Perilous Descent I	Earring LUK Scroll: Greater	0
+Perilous Descent I	Orange Potion	0
+Perilous Descent I	Pet Equip Jump Scroll: Intermediate	0
+Perilous Descent I	Spear Attack Scroll: Greater	0
+Perilous Descent I	White Potion	0
+Perilous Descent I	Blue Calaf	0
+Perilous Descent I	Blue Calas	0
+Perilous Descent I	Blue Chaos Robe	0
+Perilous Descent I	Blue Counter	0
+Perilous Descent I	Blue Matty	0
+Perilous Descent I	Blue Pierre Shoes	0
+Perilous Descent I	Blue Piette Pants	0
+Perilous Descent I	Blue Pole-Feather Hat	0
+Perilous Descent I	Bronze Guardian	0
+Perilous Descent I	Brown Burgler	0
+Perilous Descent I	Brown Guise	0
+Perilous Descent I	Brown Jester	0
+Perilous Descent I	Green Paint Brush	0
+Perilous Descent I	Iron Dagger	0
+Perilous Descent I	Nakamaki	0
+Perilous Descent I	Olympus	0
+Perilous Descent I	Pansy Earrings	0
+Perilous Descent I	Pink Jester	0
+Perilous Descent I	Red Hwarang Shirt	0
+Perilous Descent I	Red-Lined Kismet	0
+Perilous Descent I	Sky Sneak Pants	0
+Perilous Descent I	Steel Fingerless Gloves	0
+Perilous Descent I	Weighted Earrings	0
+Perilous Descent I	White Chaos Robe	0
+Perilous Descent I	Wizard Wand	0
+Perilous Descent II	Sapphire Ore	1
+Perilous Descent II	Orihalcon Ore	1
+Perilous Descent II	Emerald Ore	1
+Perilous Descent II	Silver Ore	1
+Perilous Descent II	Adamantium Ore	1
+Perilous Descent II	Gold Ore	1
+Perilous Descent II	Duskmander Tail	1
+Perilous Descent II	Echopus Leg	1
+Perilous Descent II	Garnet Ore	1
+Perilous Descent II	Mithril Ore	1
+Perilous Descent II	Jr. Boogie Horn	1
+Perilous Descent II	Charm of the Undead	1
+Perilous Descent II	Iron Ore	1
+Perilous Descent II	Fragment of Magic	1
+Perilous Descent II	Arrows for Bows	0
+Perilous Descent II	Arrows for Crossbows	0
+Perilous Descent II	Blue Potion	0
+Perilous Descent II	Bottomwear HP Scroll: Intermediate	0
+Perilous Descent II	Cape DEX Scroll: Greater	0
+Perilous Descent II	Claw Attack Scroll: Intermediate	0
+Perilous Descent II	Dexterity Potion	0
+Perilous Descent II	Earring LUK Scroll: Greater	0
+Perilous Descent II	Gloves Attack Scroll: Intermediate	0
+Perilous Descent II	Orange Potion	0
+Perilous Descent II	Overall Armor INT Scroll: Intermediate	0
+Perilous Descent II	Overall Armor STR Scroll: Intermediate	0
+Perilous Descent II	Pet Equip Jump Scroll: Intermediate	0
+Perilous Descent II	Spear Attack Scroll: Greater	0
+Perilous Descent II	White Potion	0
+Perilous Descent II	Blade of Harmony	0
+Perilous Descent II	Blue Calaf	0
+Perilous Descent II	Blue Calas	0
+Perilous Descent II	Blue Chaos Robe	0
+Perilous Descent II	Blue Counter	0
+Perilous Descent II	Blue Matty	0
+Perilous Descent II	Blue Pierre Shoes	0
+Perilous Descent II	Blue Piette Pants	0
+Perilous Descent II	Blue Pole-Feather Hat	0
+Perilous Descent II	Bronze Guardian	0
+Perilous Descent II	Brown Burgler	0
+Perilous Descent II	Brown Guise	0
+Perilous Descent II	Brown Jester	0
+Perilous Descent II	Dark Avenger	0
+Perilous Descent II	Dark Golden Circlet	0
+Perilous Descent II	Dark Guiltian	0
+Perilous Descent II	Green Paint Brush	0
+Perilous Descent II	Iron Dagger	0
+Perilous Descent II	Nakamaki	0
+Perilous Descent II	Olympus	0
+Perilous Descent II	Pansy Earrings	0
+Perilous Descent II	Pink Jester	0
+Perilous Descent II	Red Hwarang Shirt	0
+Perilous Descent II	Red Jangoon Armor	0
+Perilous Descent II	Red Jangoon Skirt	0
+Perilous Descent II	Red-Lined Kismet	0
+Perilous Descent II	Sai	0
+Perilous Descent II	Sky Sneak Pants	0
+Perilous Descent II	Steel Fingerless Gloves	0
+Perilous Descent II	Umber Shouldermail	0
+Perilous Descent II	Umber Shouldermail Pants	0
+Perilous Descent II	Weighted Earrings	0
+Perilous Descent II	White Chaos Robe	0
+Perilous Descent II	Wizard Wand	0
+Perilous Descent III	Sapphire Ore	1
+Perilous Descent III	Orihalcon Ore	1
+Perilous Descent III	Silver Ore	1
+Perilous Descent III	Duskmander Tail	1
+Perilous Descent III	Echopus Leg	1
+Perilous Descent III	Fragment of Magic	1
+Perilous Descent III	Blue Potion	0
+Perilous Descent III	Bottomwear HP Scroll: Intermediate	0
+Perilous Descent III	Cape DEX Scroll: Greater	0
+Perilous Descent III	Overall Armor INT Scroll: Intermediate	0
+Perilous Descent III	Overall Armor STR Scroll: Intermediate	0
+Perilous Descent III	White Potion	0
+Perilous Descent III	Blade of Harmony	0
+Perilous Descent III	Blue Calaf	0
+Perilous Descent III	Blue Calas	0
+Perilous Descent III	Blue Counter	0
+Perilous Descent III	Blue Matty	0
+Perilous Descent III	Blue Pierre Shoes	0
+Perilous Descent III	Blue Piette Pants	0
+Perilous Descent III	Dark Avenger	0
+Perilous Descent III	Dark Golden Circlet	0
+Perilous Descent III	Dark Guiltian	0
+Perilous Descent III	Green Paint Brush	0
+Perilous Descent III	Olympus	0
+Perilous Descent III	Pansy Earrings	0
+Perilous Descent III	Red Jangoon Armor	0
+Perilous Descent III	Red Jangoon Skirt	0
+Perilous Descent III	Red-Lined Kismet	0
+Perilous Descent III	Sai	0
+Perilous Descent III	Umber Shouldermail	0
+Perilous Descent III	Umber Shouldermail Pants	0
+Decayed Tunnel I	Sapphire Ore	1
+Decayed Tunnel I	Silver Ore	1
+Decayed Tunnel I	Duskmander Tail	1
+Decayed Tunnel I	Evil Eye Tail	1
+Decayed Tunnel I	Blue Potion	0
+Decayed Tunnel I	Hat HP Scroll: Greater	0
+Decayed Tunnel I	Orange Potion	0
+Decayed Tunnel I	Overall Armor INT Scroll: Intermediate	0
+Decayed Tunnel I	Overall Armor STR Scroll: Intermediate	0
+Decayed Tunnel I	Polearm Attack Scroll: Greater	0
+Decayed Tunnel I	Speed Potion	0
+Decayed Tunnel I	White Potion	0
+Decayed Tunnel I	Axe Pole Arm	0
+Decayed Tunnel I	Blade of Harmony	0
+Decayed Tunnel I	Bronze Guardian	0
+Decayed Tunnel I	Brown Guise	0
+Decayed Tunnel I	Brown Hawkeye	0
+Decayed Tunnel I	Cutlus	0
+Decayed Tunnel I	Dark Avenger	0
+Decayed Tunnel I	Dark Golden Circlet	0
+Decayed Tunnel I	Dark Guiltian	0
+Decayed Tunnel I	Fork on a Stick	0
+Decayed Tunnel I	Forked Spear	0
+Decayed Tunnel I	Green Avelin	0
+Decayed Tunnel I	Halfmoon Zamadar	0
+Decayed Tunnel I	Ice Wand	0
+Decayed Tunnel I	Mithril Maul	0
+Decayed Tunnel I	Pink Jester	0
+Decayed Tunnel I	Red Jangoon Armor	0
+Decayed Tunnel I	Red Jangoon Skirt	0
+Decayed Tunnel I	Red Knucklevest	0
+Decayed Tunnel I	Sai	0
+Decayed Tunnel I	Umber Shouldermail	0
+Decayed Tunnel I	Umber Shouldermail Pants	0
+Decayed Tunnel I	Weighted Earrings	0
+Decayed Tunnel I	White Crusader Chainmail	0
+Decayed Tunnel I	Yellow Square	0
+Decayed Tunnel II	Amethyst Ore	1
+Decayed Tunnel II	Opal Ore	1
+Decayed Tunnel II	Orihalcon Ore	1
+Decayed Tunnel II	Topaz Ore	1
+Decayed Tunnel II	Gold Ore	1
+Decayed Tunnel II	Rafflesia Petal	1
+Decayed Tunnel II	Golden Stirge Wing	1
+Decayed Tunnel II	Cursed Doll	1
+Decayed Tunnel II	Garnet Ore	1
+Decayed Tunnel II	Jr. Boogie Horn	1
+Decayed Tunnel II	Bronze Ore	1
+Decayed Tunnel II	Iron Ore	1
+Decayed Tunnel II	Animal Fur Bundle	1
+Decayed Tunnel II	Fragment of Magic	1
+Decayed Tunnel II	Leather	1
+Decayed Tunnel II	Stiff Feather	1
+Decayed Tunnel II	Arrows for Bows	0
+Decayed Tunnel II	Arrows for Crossbows	0
+Decayed Tunnel II	Blue Potion	0
+Decayed Tunnel II	Cape LUK Scroll: Greater	0
+Decayed Tunnel II	Cape LUK Scroll: Intermediate	0
+Decayed Tunnel II	Dagger Attack Scroll: Greater	0
+Decayed Tunnel II	Earring LUK Scroll: Greater	0
+Decayed Tunnel II	Earring LUK Scroll: Intermediate	0
+Decayed Tunnel II	Orange Potion	0
+Decayed Tunnel II	Overall Armor DEX Scroll: Intermediate	0
+Decayed Tunnel II	White Potion	0
+Decayed Tunnel II	Adamantium Knuckle	0
+Decayed Tunnel II	Bamboo Spear	0
+Decayed Tunnel II	Black Magic Shoes	0
+Decayed Tunnel II	Black Napoleon	0
+Decayed Tunnel II	Black Yellow-Lined Shoes	0
+Decayed Tunnel II	Blue Jewelry Boots	0
+Decayed Tunnel II	Blue Moonlight	0
+Decayed Tunnel II	Bronze Guardian	0
+Decayed Tunnel II	Brown Piette Pants	0
+Decayed Tunnel II	Brown Piettra	0
+Decayed Tunnel II	Brown Piettra Skirt	0
+Decayed Tunnel II	Cass	0
+Decayed Tunnel II	Cat's Eye	0
+Decayed Tunnel II	Golden Mole	0
+Decayed Tunnel II	Heckler	0
+Decayed Tunnel II	Jeweled Katar	0
+Decayed Tunnel II	Lionheart	0
+Decayed Tunnel II	Niam	0
+Decayed Tunnel II	Orange Golden Circlet	0
+Decayed Tunnel II	Purple Moonlight	0
+Decayed Tunnel II	Purple Shadow	0
+Decayed Tunnel II	Purple Shadow Pants	0
+Decayed Tunnel II	Red Burgler	0
+Decayed Tunnel II	Red Distinction	0
+Decayed Tunnel II	Red Noel	0
+Decayed Tunnel II	Sabretooth	0
+Decayed Tunnel II	Star Earrings	0
+Decayed Tunnel II	Traus	0
+Decayed Tunnel II	Wizard Wand	0
+Decayed Tunnel II	Yellow Engrit	0
+Decayed Tunnel III	Opal Ore	1
+Decayed Tunnel III	Topaz Ore	1
+Decayed Tunnel III	Gold Ore	1
+Decayed Tunnel III	Giant Tree's Bough	1
+Decayed Tunnel III	Rafflesia Petal	1
+Decayed Tunnel III	Golden Stirge Wing	1
+Decayed Tunnel III	Bronze Ore	1
+Decayed Tunnel III	Iron Ore	1
+Decayed Tunnel III	Animal Fur Bundle	1
+Decayed Tunnel III	Fragment of Magic	1
+Decayed Tunnel III	Arrows for Bows	0
+Decayed Tunnel III	Arrows for Crossbows	0
+Decayed Tunnel III	Blue Potion	0
+Decayed Tunnel III	Cape LUK Scroll: Intermediate	0
+Decayed Tunnel III	Earring LUK Scroll: Intermediate	0
+Decayed Tunnel III	Earring STR Scroll: Intermediate	0
+Decayed Tunnel III	Overall Armor DEX Scroll: Intermediate	0
+Decayed Tunnel III	White Potion	0
+Decayed Tunnel III	Bamboo Spear	0
+Decayed Tunnel III	Black Yellow-Lined Shoes	0
+Decayed Tunnel III	Brown Guiltian	0
+Decayed Tunnel III	Brown Piette Pants	0
+Decayed Tunnel III	Brown Piettra	0
+Decayed Tunnel III	Brown Piettra Skirt	0
+Decayed Tunnel III	Cat's Eye	0
+Decayed Tunnel III	Cromi	0
+Decayed Tunnel III	Golden Mole	0
+Decayed Tunnel III	Green Maro	0
+Decayed Tunnel III	Jeweled Katar	0
+Decayed Tunnel III	Khaki Shadow Pants	0
+Decayed Tunnel III	Orange Golden Circlet	0
+Decayed Tunnel III	Purple Avenger	0
+Decayed Tunnel III	Red Burgler	0
+Decayed Tunnel III	Red Distinction	0
+Decayed Tunnel III	Sabretooth	0
+Decayed Tunnel III	Steel Slain	0
+Decayed Tunnel III	Traus	0
+Decayed Tunnel III	Yellow Engrit	0
+Decayed Tunnel III	Zeco	0
+Lingering Regret	Orihalcon Ore	1
+Lingering Regret	Giant Tree's Bough	1
+Lingering Regret	Echopus Leg	1
+Lingering Regret	Fairy's Tentacle	1
+Lingering Regret	Iron Ore	1
+Lingering Regret	Fragment of Magic	1
+Lingering Regret	Arrows for Bows	0
+Lingering Regret	Arrows for Crossbows	0
+Lingering Regret	Blue Potion	0
+Lingering Regret	Bottomwear HP Scroll: Intermediate	0
+Lingering Regret	Cape DEX Scroll: Greater	0
+Lingering Regret	Earring STR Scroll: Intermediate	0
+Lingering Regret	Orange Potion	0
+Lingering Regret	White Potion	0
+Lingering Regret	Blue Calaf	0
+Lingering Regret	Blue Calas	0
+Lingering Regret	Blue Counter	0
+Lingering Regret	Blue Matty	0
+Lingering Regret	Blue Pierre Shoes	0
+Lingering Regret	Blue Piette Pants	0
+Lingering Regret	Brown Guiltian	0
+Lingering Regret	Cromi	0
+Lingering Regret	Green Maro	0
+Lingering Regret	Green Paint Brush	0
+Lingering Regret	Khaki Shadow Pants	0
+Lingering Regret	Mithril Wand	0
+Lingering Regret	Mystic Shield	0
+Lingering Regret	Olympus	0
+Lingering Regret	Pansy Earrings	0
+Lingering Regret	Purple Avenger	0
+Lingering Regret	Red-Lined Kismet	0
+Lingering Regret	Steel Slain	0
+Lingering Regret	Zeco	0
+Precipice of Darkness	Amethyst Ore	1
+Precipice of Darkness	Sapphire Ore	1
+Precipice of Darkness	Orihalcon Ore	1
+Precipice of Darkness	Silver Ore	1
+Precipice of Darkness	Topaz Ore	1
+Precipice of Darkness	Decayed Charm	1
+Precipice of Darkness	Duskmander Tail	1
+Precipice of Darkness	Cursed Doll	1
+Precipice of Darkness	Bronze Ore	1
+Precipice of Darkness	Animal Fur Bundle	1
+Precipice of Darkness	Leather	1
+Precipice of Darkness	Stiff Feather	1
+Precipice of Darkness	Arrows for Bows	0
+Precipice of Darkness	Arrows for Crossbows	0
+Precipice of Darkness	Blue Potion	0
+Precipice of Darkness	Bottomwear MP Scroll: Intermediate	0
+Precipice of Darkness	Cape LUK Scroll: Greater	0
+Precipice of Darkness	Dagger Attack Scroll: Greater	0
+Precipice of Darkness	Gloves Attack Scroll: Lesser	0
+Precipice of Darkness	Overall Armor INT Scroll: Intermediate	0
+Precipice of Darkness	Overall Armor STR Scroll: Intermediate	0
+Precipice of Darkness	White Potion	0
+Precipice of Darkness	Adamantium Knuckle	0
+Precipice of Darkness	Black Green-Lined Shoes	0
+Precipice of Darkness	Black Magic Shoes	0
+Precipice of Darkness	Black Maro	0
+Precipice of Darkness	Black Napoleon	0
+Precipice of Darkness	Blade of Harmony	0
+Precipice of Darkness	Blue China	0
+Precipice of Darkness	Blue China Pants	0
+Precipice of Darkness	Blue Jewelry Boots	0
+Precipice of Darkness	Blue Lumati	0
+Precipice of Darkness	Blue Moonlight	0
+Precipice of Darkness	Blue Sonata	0
+Precipice of Darkness	Cass	0
+Precipice of Darkness	Dark Avenger	0
+Precipice of Darkness	Dark Golden Circlet	0
+Precipice of Darkness	Dark Guiltian	0
+Precipice of Darkness	Heckler	0
+Precipice of Darkness	Ivory Shouldermail	0
+Precipice of Darkness	Lionheart	0
+Precipice of Darkness	Niam	0
+Precipice of Darkness	Purple Moonlight	0
+Precipice of Darkness	Purple Shadow	0
+Precipice of Darkness	Purple Shadow Pants	0
+Precipice of Darkness	Red Jangoon Armor	0
+Precipice of Darkness	Red Jangoon Skirt	0
+Precipice of Darkness	Red Noel	0
+Precipice of Darkness	Sai	0
+Precipice of Darkness	Silver Crow	0
+Precipice of Darkness	Star Earrings	0
+Precipice of Darkness	Umber Shouldermail	0
+Precipice of Darkness	Umber Shouldermail Pants	0
+Precipice of Darkness	Yellow Duke	0
+Dilapidated Tomb	Orihalcon Ore	1
+Dilapidated Tomb	Topaz Ore	1
+Dilapidated Tomb	Adamantium Ore	1
+Dilapidated Tomb	Giant Tree's Rotten Bough	1
+Dilapidated Tomb	Decayed Charm	1
+Dilapidated Tomb	Aquamarine Ore	1
+Dilapidated Tomb	Fairy's Tentacle	1
+Dilapidated Tomb	Bronze Ore	1
+Dilapidated Tomb	Fragment of Magic	1
+Dilapidated Tomb	Blue Potion	0
+Dilapidated Tomb	Bottomwear MP Scroll: Intermediate	0
+Dilapidated Tomb	Gloves Attack Scroll: Lesser	0
+Dilapidated Tomb	Orange Potion	0
+Dilapidated Tomb	White Potion	0
+Dilapidated Tomb	Black Green-Lined Shoes	0
+Dilapidated Tomb	Black Maro	0
+Dilapidated Tomb	Blue China	0
+Dilapidated Tomb	Blue China Pants	0
+Dilapidated Tomb	Blue Lumati	0
+Dilapidated Tomb	Blue Sonata	0
+Dilapidated Tomb	Bronze Crusader Helm	0
+Dilapidated Tomb	Ivory Shouldermail	0
+Dilapidated Tomb	Lion's Fang	0
+Dilapidated Tomb	Mystic Shield	0
+Dilapidated Tomb	Oaker Shouldermail Pants	0
+Dilapidated Tomb	Red Calas	0
+Dilapidated Tomb	Red Shouldermail	0
+Dilapidated Tomb	Red Shouldermail Pants	0
+Dilapidated Tomb	Rower	0
+Dilapidated Tomb	Silver Crow	0
+Dilapidated Tomb	Yellow Duke	0
+Another Sanctuary	Topaz Ore	1
+Another Sanctuary	Adamantium Ore	1
+Another Sanctuary	Gold Ore	1
+Another Sanctuary	Giant Tree's Rotten Bough	1
+Another Sanctuary	Decayed Charm	1
+Another Sanctuary	Golden Stirge Wing	1
+Another Sanctuary	Aquamarine Ore	1
+Another Sanctuary	Garnet Ore	1
+Another Sanctuary	Jr. Boogie Horn	1
+Another Sanctuary	Bronze Ore	1
+Another Sanctuary	Iron Ore	1
+Another Sanctuary	Animal Fur Bundle	1
+Another Sanctuary	Fragment of Magic	1
+Another Sanctuary	Blue Potion	0
+Another Sanctuary	Bottomwear MP Scroll: Intermediate	0
+Another Sanctuary	Cape LUK Scroll: Intermediate	0
+Another Sanctuary	Earring LUK Scroll: Greater	0
+Another Sanctuary	Gloves Attack Scroll: Intermediate	0
+Another Sanctuary	Gloves Attack Scroll: Lesser	0
+Another Sanctuary	Orange Potion	0
+Another Sanctuary	White Potion	0
+Another Sanctuary	Black Green-Lined Shoes	0
+Another Sanctuary	Black Maro	0
+Another Sanctuary	Black Yellow-Lined Shoes	0
+Another Sanctuary	Blue China	0
+Another Sanctuary	Blue China Pants	0
+Another Sanctuary	Blue Lumati	0
+Another Sanctuary	Blue Sonata	0
+Another Sanctuary	Bronze Crusader Helm	0
+Another Sanctuary	Bronze Guardian	0
+Another Sanctuary	Cat's Eye	0
+Another Sanctuary	Golden Mole	0
+Another Sanctuary	Ivory Shouldermail	0
+Another Sanctuary	Lion's Fang	0
+Another Sanctuary	Oaker Shouldermail Pants	0
+Another Sanctuary	Red Calas	0
+Another Sanctuary	Red Shouldermail	0
+Another Sanctuary	Red Shouldermail Pants	0
+Another Sanctuary	Rower	0
+Another Sanctuary	Silver Crow	0
+Another Sanctuary	Traus	0
+Another Sanctuary	Wizard Wand	0
+Another Sanctuary	Yellow Duke	0
+Another Sanctuary	Yellow Engrit	0

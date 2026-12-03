@@ -129,5 +129,37 @@ check(f"2 lemons picked up (their pickup lines read): the rise of 2 is them ({us
 used = [t.observe({4: 851}, 120 + i, True) for i in range(3)]
 check("a rise with no pickup lines behind it is bought, not picked up", all(u == {} for u in used) and t.counts[4] == 851)
 
+# potions put in storage (or sold, traded): not potions used
+t = m.PotTracker()
+for i in range(3):
+    t.observe({5: 2200}, i, True)
+used = [t.observe({5: 200}, 60 + i, True, in_town=True) for i in range(8)]
+check(f"2,000 put in storage in town, the popup open there: not potions used ({used[-1]})",
+      all(u == {} for u in used) and t.counts[5] == 200)
+t = m.PotTracker()
+for i in range(3):
+    t.observe({5: 2200}, i, True)
+t.settle()                                                     # (in town: Forgotten Hollow's storage)
+used = [t.observe({5: 200}, 300 + i, True) for i in range(8)]
+check(f"...nor when the popup is next looked at back in the field ({used[-1]})",
+      all(u == {} for u in used) and t.counts[5] == 200)
+used = [t.observe({5: 190}, 360 + i, True) for i in range(2)]
+check(f"...and the potions used after that count as before ({used[-1]})", used[-1] == {5: 10})
+t = m.PotTracker()
+for i in range(3):
+    t.observe({5: 2200}, i, True)
+t.settle()
+used = [t.observe({5: 2200}, 100 + i, True, in_town=True) for i in range(3)]   # LT held in town first...
+t.settle()                                                     # (still in town: settled on every look)
+used = [t.observe({5: 200}, 400 + i, True) for i in range(8)]                  # ...then put in storage
+check("a count seen in town before putting potions away doesn't use up the settling",
+      all(u == {} for u in used) and t.counts[5] == 200)
+t = m.PotTracker()
+for i in range(3):
+    t.observe({5: 200}, i, True)
+t.settle()
+used = [t.observe({5: 1700}, 300 + i, True) for i in range(3)]
+check("taken out of storage: not picked up either", all(u == {} for u in used) and t.counts[5] == 1700)
+
 print("\nALL PASSED" if not failures else f"\n{failures} FAILED")
 sys.exit(1 if failures else 0)

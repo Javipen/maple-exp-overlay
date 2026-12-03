@@ -17,6 +17,7 @@ between them is in platforms/.
 """
 import hashlib
 import hmac
+import copy
 import json
 import math
 import os
@@ -37,7 +38,7 @@ from collections import Counter, deque, namedtuple
 from datetime import date
 from difflib import SequenceMatcher
 from pathlib import Path
-from tkinter import font as tkfont, messagebox, simpledialog, ttk
+from tkinter import filedialog, font as tkfont, messagebox, simpledialog, ttk
 
 import cv2
 import mss
@@ -49,13 +50,15 @@ import report
 from hud import LAYOUTS as HUD_LAYOUTS, THEMES as HUD_THEMES, HudCard
 from msgwatch import GH0 as GH0_MSG, Font as MessageFont, MessageWatcher, stack_area
 from itemwatch import ItemReader
-from potwatch import PotReader, guess_item, same_icon, search_area as pot_search_area
+from session_report import SessionStore, render as render_results
+from potwatch import (KEEP_LOOKS, KIN_LOOK, SAME_LOOK, SLOT_LOOK, PotReader, clean_look, guess_item, look_gap,
+                      search_area as pot_search_area, tidy_items)
 from platforms import create_platform, hotkey_text, parse_hotkey
 from report import Health, Recent
 from ui_gfx import INK, TEXT_DIM
 from ui_kit import (ACCENT, ACCENT_SOFT, BAD, BG, DIM, FAINT, FG, GOOD, LINE, LIST_BG, LIST_BG2, LIST_PART,  # noqa: F401
                     ON_ACCENT, RAISED, RAISED_HI, SELECT, SURFACE, WARN, setup_ttk)
-from ui_main import SHAPES, Button, PopupMenu, SimpleView, Slider, Theme, Toggle
+from ui_main import SHAPES, Button, PopupMenu, ScrollArea, SimpleView, Slider, Theme, Toggle
 
 # Everything that differs between Windows and macOS (finding the game window, screen scaling,
 # hotkeys...) is behind this one object: see platforms/.
@@ -83,7 +86,7 @@ def _local_only():
 
 _local_only()
 
-VERSION = "1.2.1"                  # the local-only edition (based on Maple Classic Exp Overlay 0.9.10-beta)
+VERSION = "1.3.0"                  # the local-only edition (based on Maple Classic Exp Overlay 0.9.10-beta)
 WINDOW_TITLE = "Maple Classic Exp Overlay"    # the version is shown in Settings
 OLD_TITLES = ("Maple EXP/hr",)               # what versions before 0.9.3 were called
 
@@ -95,6 +98,7 @@ HOME_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Pat
 DATA_DIR = Path(os.environ.get("MAPLE_EXP_DATA") or PLATFORM.data_root() / "MapleEXP")
 
 CONFIG_PATH = DATA_DIR / "config.json"
+SESSIONS_PATH = DATA_DIR / "sessions.json"     # the past sessions' results (End session)
 ERROR_LOG_PATH = DATA_DIR / "errors.log"
 TEMPLATE_PATH = ASSETS / "digits.npz"
 ICON_PATH = ASSETS / "icon.ico"
@@ -102,14 +106,15 @@ POLL_SECONDS = 1.5          # how often to read the EXP bar
 MESOS_UNSEEN = 15           # seconds without reading the mesos (the inventory closed) before the card guesses them
 MESSAGE_POLL = 0.1          # how often the game's message stack is looked at (msgwatch.py)
 POT_EVERY = 5               # ...and the potion popup, every this many of those looks
+NEW_POT_LOOKS = 4           # a new potion is added once its icon is seen this many looks in a row (2 s)
 KILL_QUIET = 12             # seconds without EXP lines before the slime hops from the EXP readings instead
 POTS_STALE = 600            # seconds of tracking without a look at the potion popup before the card marks pot cost "~"
 POTS_PER_MINUTE = 60        # more potions than this a minute (since the last count) used: likely a misread
 POTS_PICKED_PER_MINUTE = 4  # potions a minute monsters might drop; a bigger rise is a purchase
 POTS_UNDO = 300             # seconds after a drop during which going back to before undoes it
-CAPTURES = 400              # at most this many pictures kept in the captures folder (Settings: save pictures)
+CAPTURES = 400              # at most this many pictures of each kind kept in the captures folder (Settings: save pictures)
 # What NPC shops pay for some common drops (meowdb.com, MapleStory Classic); anything else is 0 until
-# it's set in Settings > Loot.
+# it's set in Settings > Training map and drops.
 LOOT_PRICES = {"Lupin's Banana": 37, "Green Mushroom Cap": 14}
 HUD_CALIBRATION = 300       # seconds of tracking before the tracker card shows rates and the time to level
 LOGGING = False             # the EXP log (one line per map, level and party) isn't kept in this simplified copy
@@ -127,6 +132,29 @@ MAP_HIDDEN_SECONDS = 3      # the minimap's name unseen this long: say so, and h
 MAP_BLIND_SECONDS = 45      # the minimap's name box unseen this long: the map may have changed unnoticed
 SCAN_SECONDS = 4            # how often the whole window is checked for the inventory and party
 OUTLINE_SECONDS = 8         # how often the (costly) search for a see-through mesos box may run
+def _default_map_drops():
+    """The maps' drops that come with the overlay (assets/map_drops.txt: the map, the item, 1 if you'd
+    sell it; Camp 1's are the drops MeowDB's players confirm), each priced at what an NPC pays
+    (npc_prices.txt). In Settings you can set the price you'd really sell each one for."""
+    def key(name):
+        return re.sub(r"[^a-z]", "", name.lower())[:12]
+    npc = {}
+    out = {}
+    try:
+        for line in (ASSETS / "npc_prices.txt").read_text(encoding="utf-8").splitlines():
+            name, _, price = line.partition("	")
+            if price.isdigit():
+                npc[key(name)] = int(price)
+        for line in (ASSETS / "map_drops.txt").read_text(encoding="utf-8").splitlines():
+            parts = line.split("	")
+            if len(parts) == 3:
+                price = npc.get(key(parts[1]), 0)
+                out.setdefault(parts[0], []).append({"name": parts[1], "price": price, "npc": price, "sell": parts[2] == "1"})
+    except OSError:
+        pass
+    return out
+
+
 DEFAULTS = {"gap_seconds": 120, "transparency": 0, "topmost": True,
             "skip_version": "", "ui_scale": 100, "compact": False, "hotkeys_on": True,
             "details": False, "compact_shape": "square", "seen_version": "",
@@ -134,8 +162,14 @@ DEFAULTS = {"gap_seconds": 120, "transparency": 0, "topmost": True,
             # of its 1390-unit-wide drawing, for a 1080-tall game; it grows and shrinks with the game) and
             # how solid it is. hud_offset (set by moving it) is where it is, from the game's top-left.
             "hud": True, "hud_layout": "full", "hud_theme": "brown", "hud_scale": 0.5, "hud_width": 1390,
-            "hud_tall": 0, "hud_repot": True, "hud_opacity": 1.0,
-            "save_captures": False}     # save pictures of the potion popup and the pickup lines, for testing
+            "hud_tall": 0, "hud_repot": True, "hud_loot": True, "hud_pots": True, "hud_opacity": 1.0,
+            "save_captures": False,     # save pictures of the potion popup and the pickup lines, for testing
+            # The map you train on ("" : the one the minimap shows), and each map's drops as you fill them in
+            # (Settings > Training map and drops): each with the price you'd sell it for, what an NPC pays,
+            # and whether you sell it (only those make up Loot value). Camp 1's come filled in.
+            "training_map": "", "loot_value_at": "price",          # ("price": the price listed; "npc": the NPC's)
+            "map_drops": {}}
+DEFAULTS["map_drops"] = _default_map_drops()
 SHAPE_LABELS = {"square": "Square", "wide": "Wide", "bar": "Bar"}
 SHAPE_BLURBS = {"square": "The narrow card: the big number, the level bar and Start/Pause.",
                 "wide": "Longer sideways: the level bar on top and four numbers in a row.",
@@ -210,7 +244,7 @@ def load_config():
     for key, default in DEFAULTS.items():
         value = cfg.get(key)
         if type(value) is not type(default) or (key == "gap_seconds" and not 1 <= value <= 3600):
-            cfg[key] = default
+            cfg[key] = copy.deepcopy(default)           # (a copy: a list changed in Settings never changes the default)
     if cfg.get("pause_rule") != 2:
         # Up to 1.0.2 it paused after 15 s without EXP, which cut every respawn wait out of the
         # time and made EXP/hr far too high: the old default becomes the new one.
@@ -247,6 +281,10 @@ def load_config():
               "pot_cost": lambda v: type(v) is int,
               "loot_prices": lambda v: isinstance(v, dict) and all(
                   isinstance(k, str) and type(p) is int and p >= 0 for k, p in v.items()),
+              "map_drops": lambda v: isinstance(v, dict) and all(
+                  isinstance(k, str) and isinstance(d, list) and all(
+                      isinstance(x, dict) and isinstance(x.get("name"), str) and type(x.get("price")) is int
+                      for x in d) for k, d in v.items()),
               "pots": lambda v: isinstance(v, list) and all(
                   isinstance(i, dict) and type(i.get("id")) is int and isinstance(i.get("name"), str)
                   and type(i.get("price")) is int and isinstance(i.get("look"), list) for i in v)}
@@ -304,8 +342,9 @@ def version_key(version):
 # Shift+1 to 4 by default (changeable in Settings). How they're caught is up to the OS
 # (PLATFORM.create_hotkeys); they're only on while MapleStory or the overlay is in front.
 
-HOTKEY_ACTIONS = {"start": "Start / Pause", "reset": "Reset", "repot": "Repot bell", "edit": "Move tracker card"}
-DEFAULT_HOTKEYS = {"start": "Shift+1", "reset": "Shift+2", "repot": "Shift+3", "edit": "Shift+5"}
+HOTKEY_ACTIONS = {"start": "Start / Pause", "reset": "Reset", "repot": "Repot bell", "end": "End session",
+                  "edit": "Move tracker card"}
+DEFAULT_HOTKEYS = {"start": "Shift+1", "reset": "Shift+2", "repot": "Shift+3", "end": "Shift+4", "edit": "Shift+5"}
 
 
 # --------------------------------------------------------------------------- screenshots
@@ -1719,6 +1758,7 @@ class ExpTracker:
         self.samples = deque()                # (elapsed, gained)
         self.hidden = False                   # the game hides the EXP number (1,000,000 or more): % only
         self.kill_hint = 0.0                  # EXP from kills seen since the last reading (while hidden)
+        self._earlier = (0, 0.0, 0, 0)        # (gained, time, levels, deaths) on earlier maps since Reset
 
     def start(self):
         if not self.running:
@@ -1734,6 +1774,7 @@ class ExpTracker:
 
     def new_session(self):
         """Numbers from zero again, keeping what's known about the level and current EXP."""
+        self._earlier = self.totals()
         self.running = False
         self._accum, self._resumed = 0.0, None
         self.gained, self.levels, self.deaths = 0, 0, 0
@@ -1743,6 +1784,11 @@ class ExpTracker:
         if self.running:
             return self._accum + time.monotonic() - self._resumed
         return self._accum
+
+    def totals(self):
+        """(EXP gained, time tracked, levels, deaths) since Reset, every map included: the numbers above
+        start again on each new map, these don't."""
+        return tuple(a + b for a, b in zip(self._earlier, (self.gained, self.elapsed(), self.levels, self.deaths)))
 
     # ---- level requirement
     @staticmethod
@@ -2178,7 +2224,10 @@ class PotTracker:
     look to the next counts, however long between them:
       - a drop is potions used;
       - a small rise in the field is potions picked up from monsters (they make up for some used);
-      - a big rise, or any rise in town, is a purchase: not a use, so not counted.
+      - a big rise, or any rise in town, is a purchase: not a use, so not counted;
+      - in town, a drop isn't a use either: potions put in storage, sold or traded. Nor is the first
+        count after a town or a storage or trade window (settle()): what changed there (put in
+        storage after the popup was last looked at) isn't potions used.
     A new count only counts once two looks in a row agree on it, three when it goes up or for the
     first count. A drop bigger than could be used in the time since the last count, or a count
     that's the old one with digits lost or added (1068 and 106), needs eight: it's almost always a
@@ -2189,10 +2238,19 @@ class PotTracker:
         self.counts = {}                      # item id: confirmed count
         self.counted_at = {}                  # item id: when it was confirmed
         self.picked = {}                      # item id: how many were picked up since (from the pickup lines)
+        self.just_picked = {}                 # item id: potions picked up, of what the last observe() counted
         self.exact = False                    # pickups are read from the pickup lines (see App._pickups)
         self._candidate = {}                  # item id: (count, looks in a row)
         self._drop = {}                       # item id: (count before, used, when): the last drop counted
+        self._settle = set()                  # item ids whose next count is taken as it is (see settle())
         self.seen_at = None                   # when the popup was last read
+
+    def settle(self):
+        """In a town, or a storage or trade window is open: potions may go into storage, be sold or
+        traded, or come out of storage. The next count of each potion is taken as it is, whatever it
+        is: neither potions used nor picked up."""
+        self._settle = set(self.counts)
+        self._drop.clear()
 
     def picked_up(self, item, qty):
         """qty of this item were picked up (a pickup line): the next rise of its count, up to that, is them."""
@@ -2203,7 +2261,7 @@ class PotTracker:
         """counts: {item id: count} from one look. Returns {item id: potions used}, newly confirmed:
         negative for potions picked up (or a drop taken back)."""
         self.seen_at = now
-        used = {}
+        used, self.just_picked = {}, {}
         for item, value in counts.items():
             old = self.counts.get(item)
             if value == old:
@@ -2224,7 +2282,9 @@ class PotTracker:
             del self._candidate[item]
             self.counts[item], self.counted_at[item] = value, now
             picked = self.picked.pop(item, 0)
-            if not counting or old is None:
+            settled = item in self._settle
+            self._settle.discard(item)
+            if not counting or old is None or in_town or settled:
                 continue
             drop = self._drop.get(item)
             if value > old and drop and now - drop[2] <= POTS_UNDO and abs(value - drop[0]) <= max(3, 0.02 * drop[0]):
@@ -2236,8 +2296,10 @@ class PotTracker:
             elif value > old and self.exact:
                 if value - old <= picked + 1:            # picked up from monsters (as many as the pickup lines said)
                     used[item] = -(value - old)
+                    self.just_picked[item] = value - old
             elif value > old and not in_town and value - old <= 3 + POTS_PICKED_PER_MINUTE * minutes:
                 used[item] = -(value - old)             # picked up from monsters (a guess: no pickup lines read)
+                self.just_picked[item] = value - old
         return used
 
 
@@ -2245,6 +2307,22 @@ def _loot_key(name):
     """An item's name as the pickup lines give it, for matching: its letters, up to where long names are
     cut short ("Green Mushroo...")."""
     return re.sub(r"[^a-z]", "", name.lower())[:12]
+
+
+def _npc_prices(path):
+    """What an NPC pays for the items in npc_prices.txt (from meowdb.com, tools/make_icons.py), by _loot_key."""
+    out = {}
+    try:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            name, _, price = line.partition("\t")
+            if price.isdigit():
+                out[_loot_key(name)] = int(price)
+    except OSError:
+        pass
+    return out
+
+
+NPC_PRICES = _npc_prices(ASSETS / "npc_prices.txt")
 
 
 def _shop_price(name):
@@ -2902,6 +2980,13 @@ def fmt_short(n):
     return f"{n:,.0f}"
 
 
+def fmt_compact(n, sign=False):
+    """A worth short enough for a small tile: 1,560, 52.4K, 1.60M (with its sign, if sign)."""
+    a = abs(n)
+    text = f"{a / 1e6:.2f}M" if a >= 1e6 else f"{a / 1e3:.1f}K" if a >= 10_000 else f"{a:,.0f}"
+    return ("-" if n < 0 else "+" if sign and n > 0 else "") + text
+
+
 def fmt_eta(seconds):
     """A time to wait, the way people say it: '36 min', '2 h 05 min'. None if too far off."""
     if seconds is None or seconds < 0 or seconds >= 100 * 3600:
@@ -3031,6 +3116,7 @@ class App:
         self.q = queue.Queue()
         self.stop_evt = threading.Event()
         self.last_capture = None
+        self._exp_reads = deque(maxlen=20)      # (when, what was read, what came of it): the last EXP bar readings
 
         # The typeface is bundled with the overlay and made available to this program only.
         self._own_fonts = PLATFORM.register_fonts([ASSETS / "fonts" / n for n in FONT_FILES])
@@ -3100,6 +3186,12 @@ class App:
         self._hud_pending = None                # an EXP rise seen once, waiting for the next reading to agree
         # Potions used, from the controller's potion popup (potwatch.py), priced at the shops' prices.
         self.pots = PotTracker()
+        self._slot_items = {}                   # popup slot: the id of the potion last seen in it
+        self._slot_new = {}                     # popup slot: (a look that's no potion yet, looks in a row)
+        if self.cfg.get("pots"):
+            self.cfg["pots"], tidied = tidy_items(self.cfg["pots"])
+            if tidied:
+                save_config(self.cfg)
         try:
             self.pot_reader = PotReader(ASSETS)
         except Exception as e:
@@ -3110,6 +3202,12 @@ class App:
         # Pickups, from the message stack's white lines: mesos and items picked up. picked_mesos counts
         # all of them since Start; timed_mesos only those while the EXP clock runs, for mesos/hr.
         self.picked_mesos, self.timed_mesos, self.loot, self.pickups_seen = 0, 0, {}, False
+        self.unread_lines = 0               # item lines since Start that couldn't be read (drops missed)
+        # The session's results (End session): each potion used and picked up since Start, and where it began.
+        self.pots_used, self.pots_picked = {}, {}
+        self.session_began = self.level_began = None
+        self.sessions = SessionStore(SESSIONS_PATH)
+        self.results_win = self.sessions_win = None
         threading.Thread(target=self._message_worker, daemon=True).start()
         root.after(200, self._pump)
         root.after(500, self._refresh)
@@ -3123,7 +3221,7 @@ class App:
         self.theme = Theme(self.root, self._px_per_pt * 0.75, ASSETS / "fonts", self._own_fonts, PLATFORM.font)
         # The simple window: the numbers are on the tracker card over the game.
         callbacks = dict(settings=self.open_settings, start=self.toggle, reset=self.reset, repot=self.ring_repot,
-                         move=self.toggle_hud_editing)
+                         move=self.toggle_hud_editing, end=self.end_session, sessions=self.open_sessions)
         self.view = self.main = SimpleView(self.root, self.theme, callbacks)
         self.view.grid(row=0, column=0, sticky="n")
         self._set_start(self._start_text)
@@ -3582,30 +3680,132 @@ class App:
         var.trace_add("write", lambda *_: t.set(bool(var.get())))
         return t
 
-    def _fill_loot(self, box, text, dim, wrap):
-        """The loot picked up since Start, each with what an NPC shop pays for it (editable)."""
-        px = self.theme.px
-        if not self.loot:
-            tk.Label(box, text="Items you pick up show up here as you play (read from the white pickup "
-                               "lines), each with its NPC price: they make up the loot in Profit.",
-                     wraplength=wrap, justify="left", **dim).pack(anchor="w")
-            return
-        prices = self.cfg.setdefault("loot_prices", {})
-        for name, qty in sorted(self.loot.values()):
-            line = tk.Frame(box, bg=BG)
-            line.pack(fill="x", pady=(0, px(4)))
-            tk.Label(line, text=f"{name}  x{qty}", **text).pack(side="left")
-            price = tk.StringVar(value=str(prices.get(name, _shop_price(name))))
+    AUTO_MAP = "Auto (the minimap's map)"
 
-            def save(*_, name=name, price=price):
+    def _fill_drops(self, box, text, dim, wrap):
+        """Settings' Training map and drops: the map you train on (or Auto: the minimap's), and its drops
+        as you list them, each with what an NPC pays for it (they make up Loot value). Items picked up
+        this session that aren't on the list can be added with one click."""
+        for w in box.winfo_children():
+            w.destroy()
+        th, px = self.theme, self.theme.px
+        refill = lambda: self._fill_drops(box, text, dim, wrap)
+        line = tk.Frame(box, bg=BG)
+        line.pack(fill="x")
+        tk.Label(line, text="Training map", **text).pack(side="left")
+        names = sorted({e[0] for e in map_list().entries if not e[2]}, key=str.lower)
+        choice = tk.StringVar(value=self.cfg.get("training_map") or self.AUTO_MAP)
+        pick = ttk.Combobox(line, textvariable=choice, values=[self.AUTO_MAP] + names, width=28,
+                            style="Dark.TCombobox", font=th.font("regular", 11))
+        pick.pack(side="right")
+
+        def narrow(e):
+            """Typing narrows the list to the maps with those letters in them."""
+            if e.keysym in ("Return", "Up", "Down", "Escape", "Tab"):
+                return
+            typed = choice.get().lower()
+            pick["values"] = [self.AUTO_MAP] + [n for n in names if typed in n.lower()]
+
+        def chosen(*_):
+            got = choice.get().strip()
+            entry = map_list().find(got) if got and got != self.AUTO_MAP else None
+            new = "" if not got or got == self.AUTO_MAP else (entry[0] if entry else got)
+            if new != (self.cfg.get("training_map") or ""):
+                self.cfg["training_map"] = new
+                save_config(self.cfg)
+                box.after(1, refill)
+        pick.bind("<KeyRelease>", narrow)
+        pick.bind("<<ComboboxSelected>>", chosen)
+        pick.bind("<Return>", chosen)
+        pick.bind("<FocusOut>", chosen)
+        box._pick = pick                                    # (tests)
+
+        where = self.training_map()
+        if not where:
+            tk.Label(box, text="The minimap's map hasn't been read yet: pick the map you train on, to list its drops.",
+                     wraplength=wrap, justify="left", **dim).pack(anchor="w", pady=(px(6), 0))
+            return
+        drops = self.cfg.setdefault("map_drops", {})
+        key = next((m for m in drops if _map_key(m) == _map_key(where)), where)
+        listed = drops.setdefault(key, [])
+        tk.Label(box, text=f"Drops on {where}: turn on Sell for those you sell, and they make up Loot value, at the "
+                           "price listed or what an NPC pays:", wraplength=wrap, justify="left", **dim).pack(
+            anchor="w", pady=(px(8), px(4)))
+        line = tk.Frame(box, bg=BG)
+        line.pack(fill="x", pady=(0, px(6)))
+        tk.Label(line, text="Value them at", **text).pack(side="left")
+        ways = tk.Frame(line, bg=BG)
+        ways.pack(side="right")
+        way_btns = {}
+
+        def value_at(way):
+            self.cfg["loot_value_at"] = way
+            save_config(self.cfg)
+            for k, b in way_btns.items():
+                b.set(kind="primary" if k == way else "secondary")
+        for k, label in (("price", "Price listed"), ("npc", "NPC price")):
+            way_btns[k] = Button(ways, th, text=label, width=104, height=30, radius=10, size=11, bg=BG,
+                                 kind="primary" if (self.cfg.get("loot_value_at") or "price") == k else "secondary",
+                                 command=lambda k=k: value_at(k))
+            way_btns[k].pack(side="left", padx=(px(5), 0))
+        rows = tk.Frame(box, bg=BG)                     # (a grid: the headings over their columns)
+        rows.pack(fill="x")
+        for col, label in enumerate(("Sell", "Drop", "Price", "NPC")):
+            tk.Label(rows, text=label, **dim).grid(row=0, column=col, sticky="e" if col >= 2 else "w", pady=(0, px(2)))
+        for r_, d in enumerate(listed, start=1):
+            row = rows
+            key_ = _loot_key(d["name"])
+            name, price = tk.StringVar(value=d["name"]), tk.StringVar(value=str(d["price"]))
+            npc = tk.StringVar(value=str(d.get("npc", NPC_PRICES.get(key_, d["price"]))))
+
+            def save(*_, d=d, name=name, price=price, npc=npc):
+                d["name"] = name.get().strip()[:60]
                 try:
-                    prices[name] = max(0, min(10 ** 9, int(price.get())))
+                    d["price"] = max(0, min(10 ** 10, int(price.get() or 0)))
+                    d["npc"] = max(0, min(10 ** 10, int(npc.get() or 0)))
                 except ValueError:
                     return
                 save_config(self.cfg)
-            price.trace_add("write", save)
-            tk.Label(line, text="mesos each", **dim).pack(side="right")
-            tk.Entry(line, textvariable=price, width=8, justify="right", **text).pack(side="right", padx=(0, px(4)))
+            for var in (name, price, npc):
+                var.trace_add("write", save)
+
+            def sell(on, d=d):
+                d["sell"] = bool(on)
+                save_config(self.cfg)
+            Toggle(row, th, "", bool(d.get("sell", True)), sell, BG).grid(row=r_, column=0, sticky="w", padx=(0, px(6)),
+                                                                          pady=(0, px(4)))
+            tk.Entry(row, textvariable=name, width=24, **text).grid(row=r_, column=1, sticky="w", pady=(0, px(4)))
+            tk.Entry(row, textvariable=price, width=9, justify="right", **text).grid(row=r_, column=2, padx=(px(6), 0),
+                                                                                     pady=(0, px(4)))
+            tk.Entry(row, textvariable=npc, width=6, justify="right", **text).grid(row=r_, column=3, padx=(px(6), 0),
+                                                                                   pady=(0, px(4)))
+
+            def remove(d=d):
+                listed.remove(d)
+                save_config(self.cfg)
+                refill()
+            Button(row, th, text="Remove", kind="secondary", width=80, height=28, radius=8, size=11, bg=BG,
+                   command=remove).grid(row=r_, column=4, padx=(px(8), 0), pady=(0, px(4)))
+
+        def add(name="", price=0):
+            npc = NPC_PRICES.get(_loot_key(name), price) if name else 0
+            listed.append({"name": name, "price": price, "npc": npc, "sell": True})
+            save_config(self.cfg)
+            refill()
+        Button(box, th, text="Add a drop", kind="secondary", width=120, height=32, radius=10, size=12, bg=BG,
+               command=add).pack(anchor="w", pady=(px(4), 0))
+        box._add = add                                      # (tests)
+        # Picked up this session but not on the list: one click puts it there.
+        keys = {_loot_key(d["name"]) for d in listed}
+        missing = sorted((n, q) for n, q in self.loot.values() if _loot_key(n) not in keys)
+        if missing:
+            tk.Label(box, text="Picked up this session, not on the list yet:", **dim).pack(anchor="w", pady=(px(10), px(4)))
+        for n, q in missing:
+            row = tk.Frame(box, bg=BG)
+            row.pack(fill="x", pady=(0, px(4)))
+            tk.Label(row, text=f"{n}  x{q:,}", **text).pack(side="left")
+            Button(row, th, text="Add", kind="secondary", width=64, height=28, radius=8, size=11, bg=BG,
+                   command=lambda n=n: add(n, self.item_price(n))).pack(side="right")
 
     def _fill_pots(self, box, text, dim, wrap):
         """The potions found in the controller's popup: each one's icon, name and price (editable)."""
@@ -3645,6 +3845,7 @@ class App:
             def forget(item=item):
                 self.cfg["pots"] = [it for it in self.cfg.get("pots") or [] if it["id"] != item["id"]]
                 self.pots.counts.pop(item["id"], None)
+                self._slot_items = {s: i for s, i in self._slot_items.items() if i != item["id"]}
                 save_config(self.cfg)
                 self._fill_pots(box, text, dim, wrap)
             Button(line, th, text="Forget", kind="secondary", width=70, height=28, radius=8, size=11, bg=BG,
@@ -3671,8 +3872,13 @@ class App:
         w.attributes("-topmost", bool(self.cfg["topmost"]))
         for delay in (0, 150, 800):
             w.after(delay, lambda: PLATFORM.style_window(w, INK, TEXT_DIM) if w.winfo_exists() else None)
-        body = tk.Frame(w, bg=BG)
-        body.pack(padx=px(26), pady=px(22))
+        # The buttons stay at the bottom; everything above them scrolls when it's taller than the screen.
+        buttons = tk.Frame(w, bg=BG)
+        buttons.pack(side="bottom", fill="x", padx=px(26), pady=(px(10), px(16)))
+        area = self._settings_area = ScrollArea(w, BG, step=px(40))
+        area.pack(side="top", fill="both", expand=True)
+        body = tk.Frame(area.body, bg=BG)
+        body.pack(padx=px(26), pady=(px(22), px(4)))
         text = dict(bg=BG, fg=FG, font=th.font("semibold", 12))
         dim = dict(bg=BG, fg=DIM, font=th.font("regular", 11))
         wrap = px(380)
@@ -3735,6 +3941,10 @@ class App:
         self._section(body, "Tracker card over the game")
         hud = tk.BooleanVar(value=bool(self.cfg["hud"]))
         self._switch(body, "Show the EXP tracker card while you play", hud).pack(anchor="w")
+        loot_row = tk.BooleanVar(value=bool(self.cfg.get("hud_loot", True)))
+        self._switch(body, "Show every drop, with its worth (Full layout)", loot_row).pack(anchor="w", pady=(px(6), 0))
+        pots_row = tk.BooleanVar(value=bool(self.cfg.get("hud_pots", True)))
+        self._switch(body, "Show every potion used and picked up (Full layout)", pots_row).pack(anchor="w", pady=(px(6), 0))
         repot = tk.BooleanVar(value=bool(self.cfg["hud_repot"]))
         self._switch(body, "Show the repot row (Full layout)", repot).pack(anchor="w", pady=(px(6), 0))
         Button(body, th, text="Clear repot history", kind="secondary", width=180, height=34, radius=10, size=12,
@@ -3759,10 +3969,10 @@ class App:
         Button(body, th, text=f"Move / resize the card  ({self.cfg['hotkeys'].get('edit') or 'no hotkey'})",
                kind="secondary", width=260, height=34, radius=10, size=12, bg=BG,
                command=self.toggle_hud_editing).pack(anchor="w", pady=(px(10), 0))
-        self._section(body, "Loot")
+        self._section(body, "Training map and drops")
         loot = tk.Frame(body, bg=BG)
         loot.pack(fill="x")
-        self._fill_loot(loot, text, dim, wrap)
+        self._fill_drops(loot, text, dim, wrap)
         captures = tk.BooleanVar(value=bool(self.cfg.get("save_captures")))
         self._switch(body, "Save pictures for testing (potion popup, pickup lines)", captures).pack(
             anchor="w", pady=(px(8), 0))
@@ -3789,6 +3999,10 @@ class App:
             self.cfg["hud"] = bool(hud.get())
             if bool(repot.get()) != self.hud.repot:
                 self.hud.set_repot(repot.get())
+            if bool(loot_row.get()) != self.hud.loot:
+                self.hud.set_loot(loot_row.get())
+            if bool(pots_row.get()) != self.hud.pots:
+                self.hud.set_pots(pots_row.get())
             self._apply_window_settings()
             w.attributes("-topmost", self.cfg["topmost"])
             scale = int(size.get().rstrip("%"))
@@ -3798,11 +4012,9 @@ class App:
                 self.root.after(60, self._reopen_settings)        # (drawn again at the new size)
             save_config(self.cfg)
 
-        for var in (gap, transparency, topmost, hud, repot, size):
+        for var in (gap, transparency, topmost, hud, repot, loot_row, pots_row, size):
             var.trace_add("write", apply)
         self._hotkey_settings(body)
-        buttons = tk.Frame(body, bg=BG)
-        buttons.pack(fill="x", pady=(px(22), px(4)))
         Button(buttons, th, text="Close", kind="primary", width=96, height=38, radius=11, size=12,
                command=w.destroy, bg=BG).pack(side="right")
         Button(buttons, th, text="Data folder", kind="secondary", width=104, height=38, radius=11, size=12,
@@ -3813,15 +4025,38 @@ class App:
                  bg=BG, fg=FAINT, font=th.font("regular", 10)).pack(anchor="w", pady=(px(8), 0))
         tk.Label(body, text=f"{WINDOW_TITLE} v{VERSION}, local-only edition.", bg=BG, fg=FAINT,
                  font=th.font("regular", 10)).pack(anchor="w", pady=(px(2), 0))
+        at = self.__dict__.pop("_settings_at", None) or ((r[0] + 40, r[1] + 40) if r else None)
+        self._fit_on_screen(w, area, buttons, at)
+
+    def _fit_on_screen(self, w, area, below, at=None):
+        """A tall window kept on its screen: as tall as its contents up to the screen's height (it
+        scrolls past that), moved up if it would run off the bottom. below: what's under the area;
+        at: where its top left is to go (None: where the mouse is)."""
+        px = self.theme.px
+        w.update_idletasks()
+        x, y = at or (w.winfo_pointerx(), w.winfo_pointery())
+        try:
+            with mss.mss() as sct:
+                screens = sct.monitors[1:]
+        except Exception:
+            screens = []
+        v = next((s for s in screens if s["left"] <= x < s["left"] + s["width"] and s["top"] <= y < s["top"] + s["height"]),
+                 screens[0] if screens else {"left": 0, "top": 0, "width": w.winfo_screenwidth(), "height": w.winfo_screenheight()})
+        # (room for the window's title bar, and the taskbar below: in the screen's own pixels)
+        k = w.winfo_fpixels("1i") / 96
+        top, bottom, title = v["top"] + int(8 * k), v["top"] + v["height"] - int(56 * k), int(34 * k)
+        area.fit(bottom - top - title - below.winfo_reqheight() - px(26))
+        w.update_idletasks()
+        h = w.winfo_reqheight()
+        w.geometry(f"+{x}+{max(top, min(y, bottom - title - h))}")
 
     def _reopen_settings(self):
         """After a size change: Settings again, in the same place, drawn for the new size."""
         old = self.settings_win
         if old and old.winfo_exists():
-            where = f"+{old.winfo_x()}+{old.winfo_y()}"
+            self._settings_at = (old.winfo_x(), old.winfo_y())
             old.destroy()
             self.open_settings()
-            self.settings_win.geometry(where)
 
     def _hotkey_settings(self, body):
         """Settings' Hotkeys section: on or off, and each one changeable (click it, then press
@@ -4004,7 +4239,10 @@ class App:
         """New message lines (msgwatch.Line) as what they say: ("exp", amount) for an EXP or party bonus
         line, ("mesos", amount), ("item", name, how many, tab). A white line with no amount is an item,
         mostly: read by the item reader (itemwatch.py), with Tesseract for a name it doesn't know by
-        sight yet. Lines that can't be read are left out."""
+        sight yet. Lines that can't be read are left out (with Save pictures for testing on, kept as
+        "unread" pictures). Each of an item line's pictures (one from each look at it, the first while
+        it's newest and brightest) is tried by sight before Tesseract is asked about the first; and a
+        line whose reading goes wrong is left out on its own, not with the others that came with it."""
         out = []
         for line in lines:
             if line.kind in ("exp", "bonus"):
@@ -4012,19 +4250,32 @@ class App:
             elif line.kind == "mesos":
                 out.append(("mesos", line.amount))
             elif line.kind == "text" and line.colour == "white" and self.items and line.band is not None:
-                got = self.items.read(line.band, line.span, gh / GH0_MSG, TESS.read_lines if tesseract_ok else None)
+                pictures = line.pictures or [(line.band, line.span)]
+                try:
+                    got = next((g for g in (self.items.read(b, sp, gh / GH0_MSG) for b, sp in pictures) if g), None)
+                    if got is None and tesseract_ok:
+                        got = self.items.read(*pictures[0], gh / GH0_MSG, TESS.read_lines)
+                except Exception as e:
+                    log_error("reading an item line", e)
+                    got = None
                 if got:
                     out.append(got)
+                else:
+                    out.append(("unread",))         # (counted: the session says how many drops it missed)
+                    if self.cfg.get("save_captures"):
+                        self._save_capture("unread", pictures[0][0], f"an item line not read (span {pictures[0][1]})")
         return out
 
     def _save_capture(self, kind, img, what):
         """Settings > Save pictures for testing: keeps a picture, and what was read from it, in the data
-        folder's captures folder (never anywhere else), up to CAPTURES pictures."""
+        folder's captures folder (never anywhere else): the newest CAPTURES pictures of each kind (the
+        oldest goes to make room, so what's kept is always recent)."""
         try:
             folder = DATA_DIR / "captures"
             folder.mkdir(parents=True, exist_ok=True)
-            if len(list(folder.glob("*.png"))) >= CAPTURES:
-                return
+            kept = sorted(folder.glob(f"{kind}-*.png"))      # (named by time: oldest first)
+            for old in kept[:max(0, len(kept) - CAPTURES + 1)]:
+                old.unlink(missing_ok=True)
             name = f"{kind}-{time.strftime('%Y%m%d-%H%M%S')}-{int(time.time() * 1000) % 1000:03d}"
             ok, png = cv2.imencode(".png", img)
             if ok:
@@ -4034,10 +4285,23 @@ class App:
         except Exception as e:
             log_error("saving a picture for testing", e)
 
+    def _save_stall(self, now):
+        """Tracking paused itself for want of EXP: with Save pictures for testing on, the EXP bar as it
+        was last seen, with the last readings and what came of them (to find out why, when EXP was
+        coming in after all)."""
+        r, t = self.last_capture, self.tracker
+        if r is None or r.image is None:
+            return
+        reads = "; ".join(f"{now - when:.0f}s ago '{text}' {note}" for when, text, note in list(self._exp_reads)[-8:])
+        self._save_capture("expbar", r.image, f"paused itself (no EXP for {self.session.gap}s); Lv {self.level}, "
+                                              f"EXP {t.exp} of {t.req}, number hidden: {t.hidden}; read: {reads}")
+
     def _messages(self, found, when):
         """New message lines read (see _said): a kill's EXP, and pickups."""
         if any(p[0] == "exp" for p in found):
             self._kill(sum(p[1] for p in found if p[0] == "exp"), when)
+        if self.session.started:
+            self.unread_lines += sum(1 for p in found if p[0] == "unread")
         picked = [p for p in found if p[0] in ("mesos", "item")]
         if picked:
             self._pickups(picked, when)
@@ -4061,10 +4325,49 @@ class App:
             else:
                 self.loot[key] = (self.loot.get(key, (name, 0))[0], self.loot.get(key, (name, 0))[1] + qty)
 
-    def loot_value(self):
-        """What the loot picked up since Start is worth at NPC shops (the prices in Settings > Loot)."""
+    def training_map(self):
+        """The map you're training on: the one chosen in Settings, else the one the minimap shows."""
+        return self.cfg.get("training_map") or self.map_name or ""
+
+    def map_drops(self, name=None):
+        """The drops listed for a map (yours to fill in, in Settings): [{"name", "price"}]."""
+        drops = self.cfg.get("map_drops") or {}
+        name = self.training_map() if name is None else name
+        key = _map_key(name) if name else ""
+        return next((d for m, d in drops.items() if _map_key(m) == key), []) if key else []
+
+    def _listed(self, name):
+        """The item's entry on the training map's list of drops, or None."""
+        key = _loot_key(name)
+        return next((d for d in self.map_drops() if _loot_key(d["name"]) == key), None)
+
+    def item_price(self, name):
+        """What an item is worth: on the training map's list of drops, the price listed (or what an NPC
+        pays, if Settings says to value drops that way); else one set before (loot_prices), else
+        MeowDB's NPC price that comes with the overlay (npc_prices.txt), else the built-in one
+        (LOOT_PRICES), else 0."""
+        key = _loot_key(name)
+        listed = self._listed(name)
+        if listed is not None:
+            npc = listed.get("npc", NPC_PRICES.get(key, listed["price"]))
+            return npc if self.cfg.get("loot_value_at") == "npc" else listed["price"]
         prices = self.cfg.get("loot_prices") or {}
-        return sum(qty * prices.get(name, _shop_price(name)) for name, qty in self.loot.values())
+        if name in prices:
+            return prices[name]
+        npc = NPC_PRICES.get(key)
+        return npc if npc is not None else _shop_price(name)
+
+    def sold(self, name):
+        """Is this a drop you sell (it counts in Loot value)? Those marked to sell on the training map's
+        list; with no list for the map, every drop."""
+        if not self.map_drops():
+            return True
+        listed = self._listed(name)
+        return bool(listed and listed.get("sell", True))
+
+    def loot_value(self):
+        """What the drops you sell, picked up since Start, are worth (see item_price and sold)."""
+        return sum(qty * self.item_price(name) for name, qty in self.loot.values() if self.sold(name))
 
     def _look_for_pots(self, sct, rect, g):
         """The controller's potion popup (shown while the left trigger is held): its slots' counts."""
@@ -4094,20 +4397,21 @@ class App:
         """A look at the potion popup: which items, how many of each; potions used are priced."""
         items = self.cfg.setdefault("pots", [])
         counts, changed = {}, False
-        for look, count in slots:
+        for slot, (look, count) in enumerate(slots):
             if look is None or count is None:
                 continue
-            item = next((it for it in items if same_icon(np.asarray(it["look"], np.float32), look)), None)
-            if item is None:                    # a new item: a first guess from its colour (Settings can fix it)
-                name, price = guess_item(look)
-                item = {"id": max([it["id"] for it in items] + [0]) + 1, "name": name, "price": price,
-                        "look": np.round(look, 3).tolist()}
-                items.append(item)
-                changed = True
+            item, new = self._pot_item(slot, look, items)
+            if item is None:
+                continue
+            changed = changed or new
             counts[item["id"]] = counts.get(item["id"], 0) + count
         used = self.pots.observe(counts, when, self.session.on, self.in_town)
         prices = {it["id"]: it["price"] for it in items}
         cost = sum(n * prices.get(i, 0) for i, n in used.items())
+        for i, n in used.items():                   # (each potion: how many used, how many picked up)
+            picked = self.pots.just_picked.get(i, 0)
+            self.pots_used[i] = self.pots_used.get(i, 0) + n + picked
+            self.pots_picked[i] = self.pots_picked.get(i, 0) + picked
         if cost:
             self.cfg["pot_cost"] = int(self.cfg.get("pot_cost") or 0) + int(cost)
             if self.session.on:
@@ -4115,6 +4419,46 @@ class App:
             changed = True
         if changed:
             save_config(self.cfg)
+
+    def _pot_item(self, slot, look, items):
+        """Which potion is in this slot of the popup, from its icon: (item, whether it was just added),
+        or (None, False) while that isn't clear. The icon is one of a potion's own looks; or it's like
+        one of a potion of the same colour, or the potion last seen in this slot (the slot you've
+        selected is drawn a little differently). A look caught as the popup fades in or out is tinted
+        and matches none of those: a new potion is only added once its icon has been seen clearly a
+        few looks in a row, so those never become potions of their own."""
+        near = min(items, key=lambda it: look_gap(it, look), default=None)
+        if near is not None and look_gap(near, look) < SAME_LOOK:
+            self._slot_items[slot] = near["id"]
+            return near, False
+        colour = guess_item(look)[0]
+        def kind(it):
+            return guess_item(np.asarray(it["look"], np.float32))[0]
+        mine = next((it for it in items if it["id"] == self._slot_items.get(slot)), None)
+        if mine is not None and kind(mine) == colour and look_gap(mine, look) < SLOT_LOOK:
+            return mine, False
+        clear = clean_look(look)
+        kin = [it for it in items if kind(it) == colour and look_gap(it, look) < KIN_LOOK]
+        if kin and clear:
+            self._slot_items[slot] = kin[0]["id"]
+            return kin[0], False
+        last, n = self._slot_new.get(slot, (None, 0))
+        n = n + 1 if last is not None and float(np.abs(last - look).mean()) < SAME_LOOK else 1
+        self._slot_new[slot] = (look, n)
+        if n < NEW_POT_LOOKS or not clear:
+            return None, False
+        del self._slot_new[slot]
+        if mine is not None and kind(mine) == colour:
+            # (the same potion, drawn another way: kept as another of its looks)
+            if len(mine.setdefault("looks", [])) < KEEP_LOOKS:
+                mine["looks"].append(np.round(look, 3).tolist())
+            return mine, True
+        name, price = guess_item(look)          # a new potion: a first guess from its colour (Settings can fix it)
+        item = {"id": max([it["id"] for it in items] + [0]) + 1, "name": name, "price": price,
+                "look": np.round(look, 3).tolist()}
+        items.append(item)
+        self._slot_items[slot] = item["id"]
+        return item, True
 
     def _kill(self, exp, when):
         """A kill's lines came in (its EXP, and the party bonus with it): the slime hops at once, with the
@@ -4270,6 +4614,10 @@ class App:
         if town and not self.in_town:
             self.town_since = time.monotonic()
         self.in_town = town
+        if town or self.reader.two_boxes:
+            # Potions may go into storage (or be sold, traded, taken out) here: the first count after
+            # isn't potions used (PotTracker.settle).
+            self.pots.settle()
         hidden = self._name_hidden()
         if hidden != self.map_hidden:
             self.map_hidden = hidden
@@ -4299,6 +4647,7 @@ class App:
                     t.assume_level(fits[0])
             before = t.gained
             ok, note = self.session.observe(r.candidates, r.confident, now)
+            self._exp_reads.append((now, r.text, note or ("counted" if ok else "")))
             # (a clean reading whose level isn't known yet is still a reading, not a failure)
             self.rejected = 0 if ok or hidden or note.startswith("calibrating") else self.rejected + 1
             if self.rejected >= 10:                 # keeps not adding up: find the EXP bar again
@@ -4320,6 +4669,7 @@ class App:
                            "and your kills" + (f" (Lv {assumed}, from last time)." if assumed else "."))
         else:
             status = r.where
+            self._exp_reads.append((now, "", r.where))
         if self.in_town:
             status += "\nIn a town: nothing is logged here."
         if self.map_hidden and self.tracker.running:
@@ -4415,7 +4765,10 @@ class App:
 
     def _update_display(self):
         t, now = self.tracker, time.monotonic()
-        rate, rolling = t.rate(), t.rolling_rate()
+        # EXP/hr over the session, since Start: the tracker's own numbers start again on each new map (or
+        # on a misread of the minimap's name), the session's don't. (Last 5 min is the last 5 minutes.)
+        gained_all, el_all = t.totals()[:2]
+        rate, rolling = (gained_all / el_all * 3600 if el_all >= 10 else None), t.rolling_rate()
         shown = (t.exp, t.pct) if t.exp is not None else t.last_read
         best_rate = rolling or rate
         level = level_for_req(t.req) or self.level
@@ -4442,13 +4795,15 @@ class App:
                      "Gained": f"{fmt_short(t.gained)}{f'  (+{t.levels} lvl)' if t.levels else ''}",
                      "Current": f"{fmt_num(shown[0])} [{shown[1]:.2f}%]" if shown else "\u2014",
                      "Mesos": mesos, "Mesos / 5 min": fmt_num(m.per_5min(el))},
-            state=state, state_text=state_text)
+            state=state, state_text=state_text, session=self._session_line())
         self._update_hud(rate, rolling, level, shown, state_text)
         waiting = self.session.waiting
         self.session.tick(now)
         if self.session.waiting != waiting:             # just paused by itself: say why now
             self._after_pause_check(waiting)
             self.status.set(self._status_for(""))
+            if self.session.waiting == "idle" and self.cfg.get("save_captures"):
+                self._save_stall(now)
         self._log_tick(now)
         self.log_status.set(self._log_status_text(now))
         self.reader.own_rect = self._window_rect()
@@ -4497,10 +4852,11 @@ class App:
                 # No EXP messages seen lately (turned off, or covered): hop from the EXP itself.
                 self._celebrate_gain(rise)
         m, now = self.meso, time.monotonic()
-        el = t.elapsed()
+        el = t.elapsed()                                # (this map's: the inventory's mesos count from its start)
+        gained_all, el_all = t.totals()[:2]            # (the session's, since Start, every map)
         # The first 5 minutes of tracking calibrate: a rate from a minute or two swings wildly, so EXP/hr,
         # mesos/hr and the time to level wait until there's enough to go on (a countdown shows how long).
-        calibrating = HUD_CALIBRATION - el if (t.running or el > 0) and el < HUD_CALIBRATION else None
+        calibrating = HUD_CALIBRATION - el_all if (t.running or el_all > 0) and el_all < HUD_CALIBRATION else None
         best = rolling or rate
         to_level = (t.req - t.exp) / best * 3600 if t.req and t.exp is not None and best and best > 0 else None
         recent = t.recent_gain()
@@ -4532,7 +4888,7 @@ class App:
             "calibrating": calibrating,
             "last5": f"+{fmt_num(recent)}" if recent else "+0" if recent == 0 else "—",
             "rate": "Calibrating…" if calibrating else fmt_num(rate) if rate is not None else "—",
-            "session": f"+{fmt_num(t.gained)}" if t.gained else "+0",
+            "session": f"+{fmt_num(gained_all)}" if gained_all else "+0",
             "mesos_rate": "Calibrating…" if calibrating else fmt_num(per_hr) if per_hr is not None else "—",
             "mesos_net": f"{est}{m.gained + guess:+,.0f}" if mesos_known else "—",
             "mesos_gained": f"{est}+{fmt_num(m.earned + guess)}" if mesos_known else "—",
@@ -4540,12 +4896,30 @@ class App:
             "mesos_spent": f"-{fmt_num(m.spent)}" if mesos_known and m.spent else "0" if mesos_known else "—"}
         if self.pickups_seen:
             # The pickup lines are being read: mesos picked up are known exactly, inventory or not; and
-            # the profit is those, plus the loot's worth, less the potions used.
+            # the profit is those, less the potions used. The loot isn't sold yet, so what it's worth is
+            # shown apart (the loot row), with what the profit comes to once it's sold.
+            loot = self.loot_value()
             content.update({
-                "mesos_rate": "Calibrating…" if calibrating else fmt_num(self.timed_mesos / el * 3600) if el > 0 else "—",
+                # (mesos/hr: the mesos picked up while the EXP clock ran, over that same clock, since Start)
+                "mesos_rate": "Calibrating…" if calibrating else fmt_num(self.timed_mesos / el_all * 3600) if el_all > 0 else "—",
                 "mesos_gained": f"+{fmt_num(self.picked_mesos)}",
-                "net_label": "PROFIT",
-                "mesos_net": f"{self.picked_mesos + self.loot_value() - self.session_pot_cost:+,.0f}"})
+                "loot_value": f"+{fmt_num(loot)}" if loot else "0",
+                # (the one number: mesos picked up, plus what the loot fetches at an NPC, less the potions used)
+                "net_profit": f"{self.picked_mesos + loot - self.session_pot_cost:+,.0f}"})
+        if self.session.started:
+            # The lists: every drop since Start with what it's worth, and every potion used or picked up with
+            # what it cost.
+            # (a drop you don't sell shows what it's worth, greyed: it isn't in Loot value)
+            drops = sorted(((n, q, q * self.item_price(n), self.sold(n)) for n, q in self.loot.values()),
+                           key=lambda x: (not x[3], -x[2], -x[1], x[0]))
+            content.update({"drops": f"{sum(q for _, q in self.loot.values()):,}",
+                            "drop_list": [(n, f"{q:,}", (f"+{fmt_compact(v)}" if s else fmt_compact(v)) if v else "-", "", not s)
+                                          for n, q, v, s in drops],
+                            "pot_list": [(n, f"{u:,}", fmt_compact(-(u - p) * price, sign=True) if price and u != p else "-",
+                                          f"+{p:,}" if p else "") for n, u, p, price in self._pot_rows()],
+                            "pots_used": f"{sum(r[1] for r in self._pot_rows()):,}",
+                            "pots_picked": f"{sum(r[2] for r in self._pot_rows()):,}",
+                            "pot_cost": f"{-self.session_pot_cost:+,}" if self.session_pot_cost else "0"})
         content.update(self._repot_content(guess))
         self.reader.hud_rects = (self.hud.place(rect),)  # (first, so the reader never sees it)
         self.hud.show(rect, content)
@@ -4578,11 +4952,11 @@ class App:
 
     def clear_repot(self, confirm=True):
         """Forgets the repot bell's history (the last repot, the last trip and its time), for a fresh start."""
-        if not isinstance(self.cfg.get("repot"), dict):
+        if not isinstance(self.cfg.get("repot"), dict) and not self.cfg.get("pot_cost"):
             self.status.set("The repot bell has nothing saved yet.")
             return
         if confirm and not messagebox.askyesno(
-                "Clear repot history", "Forget the last repot, the last trip and its time?\n\n"
+                "Clear repot history", "Forget the last repot, the last trip and its time, and Pot cost?\n\n"
                 "The repot row starts blank again. Ring the bell after your next shop trip to start over.",
                 parent=self.root):
             return
@@ -4610,7 +4984,7 @@ class App:
                 "repot_pots": self._pot_cost_text()}
 
     def _pot_cost_text(self):
-        """The potions used since the last repot, less those picked up, at the shops' prices ("-" until
+        """The potions used since the last repot (or Reset), less those picked up, at the shops' prices ("-" until
         the popup's been read). More picked up than used shows as a gain.
 
         In a town with the popup not looked at since you came in, it says "Hold LT": potions bought
@@ -4637,6 +5011,148 @@ class App:
                         if self.hud.editing else "Tracker card locked in place.")
         self._update_display()
 
+    # ---- sessions
+    #
+    # A session runs from Start to End session, paused stretches and map changes included. Ending it
+    # shows what it came to (time, EXP, mesos, each potion used and each item picked up), keeps
+    # that in sessions.json in the data folder, and starts everything again from nothing.
+
+    def _session_line(self):
+        """The main window's line on the session so far."""
+        if not self.session.started:
+            return "Press Start to begin a session."
+        active = self.tracker.totals()[1]
+        used = sum(n for n in self.pots_used.values() if n > 0)
+        items = sum(q for _, q in self.loot.values())
+        return f"Session {fmt_dur(active)}  ·  {used:,} potion{'s' * (used != 1)}  ·  {items:,} item{'s' * (items != 1)}"
+
+    def _pot_rows(self):
+        """Each potion since Start: [name, used, picked up, price], the most used first."""
+        items = {it["id"]: it for it in self.cfg.get("pots") or []}
+        ids = set(self.pots_used) | set(self.pots_picked)
+        rows = [[items[i]["name"], max(0, self.pots_used.get(i, 0)), self.pots_picked.get(i, 0), items[i]["price"]]
+                for i in ids if i in items]
+        return sorted((r for r in rows if r[1] or r[2]), key=lambda r: (-r[1], -r[2], r[0]))
+
+    def session_results(self):
+        """What the session came to, as kept in sessions.json (see session_report.py)."""
+        t, now = self.tracker, time.time()
+        gained, active, levels, deaths = t.totals()
+        items = {it["id"]: it for it in self.cfg.get("pots") or []}
+        pots = self._pot_rows()
+        loot = sorted(([name, qty, self.item_price(name) if self.sold(name) else 0] for name, qty in self.loot.values()),
+                      key=lambda x: (-x[1] * x[2], -x[1], x[0]))
+        # (mesos: from the pickup lines when they're read, else what the inventory's count went up by)
+        mesos = int(self.picked_mesos if self.pickups_seen else max(0, self.meso.earned))
+        began = self.session_began or now
+        return {"v": 1, "start": round(began), "end": round(now), "active": round(active), "length": round(now - began),
+                "map": self.session.map or self.map_name, "level_start": self.level_began, "level_end": self.level,
+                "exp": int(gained), "levels": levels, "deaths": deaths, "mesos": mesos,
+                "pot_cost": int(self.session_pot_cost), "loot_value": int(self.loot_value()),
+                "profit": mesos - int(self.session_pot_cost), "pots": pots, "loot": loot,
+                "unread": int(self.unread_lines)}
+
+    def end_session(self):
+        """End session: the results shown and saved with the others; then everything from nothing again,
+        for the next Start."""
+        if not self.session.started:
+            self.status.set("Nothing to end yet: press Start, and End session when you're done training.")
+            return
+        if self.session.on:
+            self.session.pause()
+        results = self.session_results()
+        try:
+            self.sessions.add(results)
+        except Exception as e:
+            self._oops("saving the session", e)
+        self.reset()
+        self.show_results(results)
+        self.status.set("Session ended and saved (Past sessions has it). Press Start for the next one.")
+
+    def _dialog(self, title):
+        """A window of the overlay's own (results, past sessions): (window, its scrolling area, its
+        button row at the bottom)."""
+        px = self.theme.px
+        w = tk.Toplevel(self.root)
+        w.title(title)
+        w.configure(bg=BG)
+        w.resizable(False, False)
+        w.attributes("-topmost", bool(self.cfg["topmost"]))
+        for delay in (0, 150, 800):
+            w.after(delay, lambda: PLATFORM.style_window(w, INK, TEXT_DIM) if w.winfo_exists() else None)
+        buttons = tk.Frame(w, bg=BG)
+        buttons.pack(side="bottom", fill="x", padx=px(20), pady=(px(8), px(16)))
+        Button(buttons, self.theme, text="Close", kind="primary", width=96, height=38, radius=11, size=12,
+               command=w.destroy, bg=BG).pack(side="right")
+        area = ScrollArea(w, BG, step=px(40))
+        area.pack(side="top", fill="both", expand=True)
+        return w, area, buttons
+
+    def _place_dialog(self, w, area, buttons):
+        r = self._window_rect()
+        self._fit_on_screen(w, area, buttons, (r[0] + 40, r[1] + 40) if r else None)
+
+    def show_results(self, r):
+        """A session's results, in a window: the same picture Save image saves."""
+        if self.results_win and self.results_win.winfo_exists():
+            self.results_win.destroy()
+        px = self.theme.px
+        w, area, buttons = self._dialog("Session results")
+        self.results_win = w
+        w._photo = ImageTk.PhotoImage(render_results(r, ASSETS / "fonts", px(100) / 100), master=w)
+        tk.Label(area.body, image=w._photo, bg=BG, bd=0).pack()
+
+        def save():
+            start = time.strftime("%Y-%m-%d-%H%M", time.localtime(r["start"]))
+            folder = Path.home() / "Pictures"
+            path = filedialog.asksaveasfilename(parent=w, title="Save the results as a picture", defaultextension=".png",
+                                                filetypes=[("PNG picture", "*.png")], initialfile=f"session-{start}.png",
+                                                initialdir=str(folder if folder.is_dir() else DATA_DIR))
+            if path:
+                try:
+                    render_results(r, ASSETS / "fonts", 2.0).save(path)
+                    self.status.set(f"Saved the results picture: {path}")
+                except Exception as e:
+                    self._oops("saving the results picture", e)
+        Button(buttons, self.theme, text="Save image", kind="secondary", width=116, height=38, radius=11, size=12,
+               command=save, bg=BG).pack(side="left")
+        w._save = save                          # (tests)
+        self._place_dialog(w, area, buttons)
+
+    def open_sessions(self):
+        """Past sessions: the ones ended, newest first; click one for its results."""
+        if self.sessions_win and self.sessions_win.winfo_exists():
+            self.sessions_win.destroy()
+        th = self.theme
+        px = th.px
+        w, area, buttons = self._dialog("Past sessions")
+        self.sessions_win = w
+        body = tk.Frame(area.body, bg=BG)
+        body.pack(padx=px(20), pady=(px(18), px(4)), fill="x")
+        sessions = self.sessions.load()[::-1]
+        if not sessions:
+            tk.Label(body, text="No sessions yet. Press Start when you start training, and End session\n"
+                                "when you're done: its results show up here.", justify="left", bg=BG, fg=DIM,
+                     font=th.font("regular", 12)).pack(anchor="w")
+        w._rows = []                            # (tests)
+        for r in sessions:
+            row = tk.Frame(body, bg=SURFACE, cursor="hand2")
+            row.pack(fill="x", pady=(0, px(6)))
+            hours = r.get("active", 0) / 3600
+            when = time.strftime("%b %d  %H:%M", time.localtime(r.get("start", 0))).replace(" 0", " ")
+            top = f"{when}   ·   {fmt_dur(r.get('active', 0))}" + (f"   ·   {r['map']}" if r.get("map") else "")
+            rate = f"{fmt_num(r.get('exp', 0) / hours)} EXP/hr" if hours > 0.01 else f"{fmt_num(r.get('exp', 0))} EXP"
+            bottom = (f"{rate}   ·   net profit {r.get('profit', 0) + r.get('loot_value', 0):+,}"
+                      + (f"   ·   loot {r['loot_value']:+,}" if r.get("loot_value") else ""))
+            a = tk.Label(row, text=top, bg=SURFACE, fg=FG, font=th.font("semibold", 12), anchor="w")
+            a.pack(fill="x", padx=px(12), pady=(px(8), 0))
+            b = tk.Label(row, text=bottom, bg=SURFACE, fg=DIM, font=th.font("regular", 11), anchor="w")
+            b.pack(fill="x", padx=px(12), pady=(px(2), px(8)))
+            for part in (row, a, b):
+                part.bind("<Button-1>", lambda e, r=r: self.show_results(r))
+            w._rows.append(row)
+        self._place_dialog(w, area, buttons)
+
     # ---- buttons
     def _hotkey(self, action):
         if action == "start":
@@ -4647,6 +5163,9 @@ class App:
             done = "reset"
         elif action == "repot":
             self.ring_repot()
+            return
+        elif action == "end":
+            self.end_session()
             return
         elif action == "edit":
             self.toggle_hud_editing()
@@ -4663,6 +5182,8 @@ class App:
             self._set_start("Resume")
         else:
             self.recent.add("You pressed Start")
+            if self.session_began is None:
+                self.session_began, self.level_began = time.time(), self.level
             self.session.start(time.monotonic())
             self.reader.request_map()           # read the map name now
             self._set_start("Pause")
@@ -4678,6 +5199,10 @@ class App:
     def reset(self):
         self.session.reset()
         self.picked_mesos, self.timed_mesos, self.loot, self.pickups_seen, self.session_pot_cost = 0, 0, {}, False, 0
+        self.unread_lines = 0
+        self.cfg["pot_cost"] = 0                # (Pot cost too: potions used from here on)
+        self.pots_used, self.pots_picked = {}, {}
+        self.session_began = self.level_began = None
         self.autolog.reset_clock()
         self.skip_log = False
         self._show_skip_log()

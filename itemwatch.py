@@ -38,6 +38,7 @@ NAME_GAP = 16               # px between two words of a name, at most (more: som
 DOTS_OK = 0.7               # the "..." at the end of a name cut short
 MATCH_OK, MATCH_MARGIN = 0.75, 0.05  # Tesseract's reading against the item list: how close, how much closer
 KEEP = 3                    # pictures kept of each name (from different lines)
+PIC_MIN_W, PIC_MIN_H = 16, 12   # px (4K): a name's picture any smaller is a bad crop, not a name
 
 
 def norm(name):
@@ -57,7 +58,17 @@ def load_items(path):
 
 def match_name(raw, tab, items, cut):
     """The item a name read by Tesseract is (raw: as read; cut: it ends in "...", so only its start
-    is shown), from the names on its tab, or None if none is clearly closest."""
+    is shown), from the names on its tab, or None if none is clearly closest. Tesseract reads the
+    game's "g" as "q" now and then ("Turkey Eqg", as close to Turkey Leg as to Turkey Egg): if a
+    reading has a "q" and matches nothing clearly, it's tried with "g" for each "q", and taken only
+    if that's exactly a name on the list."""
+    got = _match_name(raw, tab, items, cut)
+    if got is None and "q" in raw.lower():
+        got = _match_name(re.sub("[qQ]", "g", raw), tab, items, cut, exact=True)
+    return got
+
+
+def _match_name(raw, tab, items, cut, exact=False):
     key = norm(raw)
     if len(key) < 3:
         return None
@@ -76,6 +87,8 @@ def match_name(raw, tab, items, cut):
     # (Names that look the same as shown, "Arrows for Bows" and "Arrows for Bows x", can't be told
     # apart: they count as a runner-up.)
     second = max((s for s, nm, sh in scored[1:] if nm != name), default=0.0)
+    if exact:
+        return name if best == 1.0 and second < 1.0 else None
     return name if best >= MATCH_OK and best - second >= MATCH_MARGIN else None
 
 
@@ -107,7 +120,14 @@ class ItemReader:
         if f"{prefix}_names" not in data.files:
             return
         for k, (name, tab) in enumerate(zip(data[f"{prefix}_names"], data[f"{prefix}_tabs"])):
-            self.names.append([str(name), str(tab), data[f"{prefix}{k}"].astype(np.float32)])
+            pic = data[f"{prefix}{k}"].astype(np.float32)
+            if self._fits(pic):                     # (up to 1.3.0 a bad crop could be kept: 1 px wide)
+                self.names.append([str(name), str(tab), pic])
+
+    @staticmethod
+    def _fits(pic):
+        """Is this a name's picture (not a bad crop, too small to match anything by)?"""
+        return pic.ndim == 2 and pic.shape[1] >= PIC_MIN_W and pic.shape[0] >= PIC_MIN_H
 
     def _save(self):
         if not self.learned_path:
@@ -212,7 +232,7 @@ class ItemReader:
                 continue
             core = ref[2:-2, 2:-2]
             area = G[:, max(0, end - core.shape[1] - 2 * NAME_SLACK - 2):end]
-            if core.shape[0] > area.shape[0] or core.shape[1] > area.shape[1]:
+            if min(core.shape) < 2 or core.shape[0] > area.shape[0] or core.shape[1] > area.shape[1]:
                 continue
             _, score, _, _ = cv2.minMaxLoc(cv2.matchTemplate(area, core, cv2.TM_CCOEFF_NORMED))
             scores[name] = max(scores.get(name, -1.0), float(score))
@@ -225,7 +245,7 @@ class ItemReader:
 
     def learn(self, name, tab, pic):
         """Keeps a picture of a name, to know it by sight from now on (up to KEEP of each)."""
-        if sum(1 for n, t, _ in self.names if n == name and t == tab) >= KEEP:
+        if sum(1 for n, t, _ in self.names if n == name and t == tab) >= KEEP or not self._fits(pic):
             return
         self.names.append([name, tab, pic.astype(np.float32)])
         self.learned += 1

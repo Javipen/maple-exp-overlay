@@ -38,4 +38,12 @@ def setup_ttk(root):
     st.configure("Gold.Horizontal.TScale", background=ACCENT, troughcolor=RAISED, bordercolor=BG,
                  lightcolor=ACCENT, darkcolor=ACCENT, sliderthickness=14, sliderrelief="flat")
     st.map("Gold.Horizontal.TScale", background=[("active", ACCENT_HI)])
+    # (the training map's pick list in Settings)
+    st.configure("Dark.TCombobox", fieldbackground=RAISED, background=RAISED, foreground=FG, arrowcolor=FG,
+                 bordercolor=LINE, lightcolor=RAISED, darkcolor=RAISED, selectbackground=RAISED_HI, selectforeground=FG)
+    st.map("Dark.TCombobox", fieldbackground=[("readonly", RAISED)], foreground=[("readonly", FG)])
+    root.option_add("*TCombobox*Listbox.background", RAISED)
+    root.option_add("*TCombobox*Listbox.foreground", FG)
+    root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+    root.option_add("*TCombobox*Listbox.selectForeground", ON_ACCENT)
     return st

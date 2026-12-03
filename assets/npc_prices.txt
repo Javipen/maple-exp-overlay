@@ -1,0 +1,68 @@
+Adamantium Ore	60
+Amethyst Ore	200
+Animal Fur Bundle	10
+Aquamarine Ore	40
+Aqumander Tail	43
+Blackbull's Deed to the Land	1
+Blue Moon	11000
+Blue Moon Pants	8800
+Blue Piette Pants	5600
+Blue Potion	22
+Blue Sonata	6600
+Bronze Crusader Helm	6600
+Bronze Ore	20
+Cape Accuracy Scroll: Greater	1
+Charm of the Undead	24
+Curse Eye Tail	33
+Cursed Doll	40
+Dark Shouldermail	11000
+Dark Shouldermail Pants	8800
+Decayed Charm	52
+Duskmander Tail	49
+Echopus Leg	44
+Emerald Ore	80
+Evil Eye Tail	27
+Fairy's Tentacle	29
+Fragment of Magic	10
+Garnet Ore	40
+Giant Tree's Bough	51
+Giant Tree's Rotten Bough	54
+Glowing Mushroom Spore	39
+Gold Ore	60
+Golden Stirge Wing	42
+Green Maro	6600
+Green Mushroom Cap	14
+Iron Ore	20
+Jr. Boogie Horn	35
+Leather	10
+Lemon	15
+Lupin Doll	100
+Lupin's Banana	37
+Meat	8
+Mithril Ore	40
+Opal Ore	160
+Orange Potion	15
+Orihalcon Ore	100
+Overall Armor DEX Scroll: Intermediate	1
+Pelvic Bone	63
+Pet Equip Jump Scroll: Intermediate	1
+Raffle Petal	40
+Rafflesia Petal	47
+Red Calaf	19800
+Red Potion	5
+Red-Lined Kismet	19800
+Rib	57
+Sapphire Ore	120
+Serpent's Tongue	16500
+Silver Ore	80
+Skull Shield	22000
+Stiff Feather	10
+The Nine Dragons	16500
+The Rising	16500
+Topaz Ore	80
+Umber Shouldermail	11000
+Umber Shouldermail Pants	8800
+Warrior Potion	250
+White Napoleon	13200
+White Piette	7000
+White Potion	35
